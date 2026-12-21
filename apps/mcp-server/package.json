@@ -1,0 +1,12 @@
+{
+  "name": "@twiggy-genie/mcp-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Twiggy Genie MCP server built with the official MCP TypeScript SDK",
+  "scripts": {
+    "dev": "echo \"Phase 0 scaffold: MCP server not yet initialized\"",
+    "build": "echo \"Phase 0 scaffold: MCP server build pending\"",
+    "typecheck": "echo \"Phase 0 scaffold: MCP server typecheck pending\"",
+    "lint": "echo \"Phase 0 scaffold: MCP server lint pending\""
+  }
+}

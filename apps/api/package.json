@@ -1,0 +1,12 @@
+{
+  "name": "@twiggy-genie/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Twiggy Genie backend API (NestJS + TypeScript, PostgreSQL + Prisma, LangGraph.js, OpenAI GPT)",
+  "scripts": {
+    "dev": "echo \"Phase 0 scaffold: NestJS API not yet initialized\"",
+    "build": "echo \"Phase 0 scaffold: API build pending\"",
+    "typecheck": "echo \"Phase 0 scaffold: API typecheck pending\"",
+    "lint": "echo \"Phase 0 scaffold: API lint pending\""
+  }
+}

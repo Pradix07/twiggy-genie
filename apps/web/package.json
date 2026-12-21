@@ -1,0 +1,12 @@
+{
+  "name": "@twiggy-genie/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Twiggy Genie web storefront (Next.js + TypeScript, deployed on Vercel)",
+  "scripts": {
+    "dev": "echo \"Phase 0 scaffold: Next.js app not yet initialized\"",
+    "build": "echo \"Phase 0 scaffold: Next.js build pending\"",
+    "typecheck": "echo \"Phase 0 scaffold: web typecheck pending\"",
+    "lint": "echo \"Phase 0 scaffold: web lint pending\""
+  }
+}

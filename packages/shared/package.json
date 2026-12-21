@@ -1,0 +1,13 @@
+{
+  "name": "@twiggy-genie/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared TypeScript types, constants, and Zod schemas for Twiggy Genie",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "echo \"Phase 0 scaffold: shared build pending\"",
+    "typecheck": "echo \"Phase 0 scaffold: shared typecheck pending\"",
+    "lint": "echo \"Phase 0 scaffold: shared lint pending\""
+  }
+}
