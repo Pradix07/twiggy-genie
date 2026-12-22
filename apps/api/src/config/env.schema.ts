@@ -1,0 +1,39 @@
+import { z } from 'zod';
+
+/**
+ * Validated runtime environment schema for Twiggy Genie API.
+ * Security rule: never log or echo DATABASE_URL or any secret values.
+ */
+export const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  API_PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+  CORS_ORIGIN: z
+    .string()
+    .trim()
+    .min(1)
+    .default('http://localhost:3000'),
+  DATABASE_URL: z
+    .string()
+    .trim()
+    .min(1, 'DATABASE_URL is required')
+    .refine(
+      (value) => value.startsWith('postgresql://') || value.startsWith('postgres://'),
+      'DATABASE_URL must use the postgresql:// or postgres:// scheme',
+    ),
+});
+
+export type AppEnv = z.infer<typeof envSchema>;
+
+/**
+ * Validates environment variables without ever printing secret values.
+ */
+export function validateEnv(rawEnv: Record<string, unknown>): AppEnv {
+  const parsed = envSchema.safeParse(rawEnv);
+  if (!parsed.success) {
+    const issues = parsed.error.issues
+      .map((issue) => `${issue.path.join('.') || 'env'}: ${issue.message}`)
+      .join('; ');
+    throw new Error(`Invalid environment configuration — ${issues}`);
+  }
+  return parsed.data;
+}

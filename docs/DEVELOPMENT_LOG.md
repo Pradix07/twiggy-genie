@@ -35,3 +35,14 @@
 - Preserved all approved requirements, architecture decisions, security rules, and all three bonus features.
 - Configured Git remote `origin` as `https://github.com/Pradix07/twiggy-genie.git`.
 - Prepared initial commit (`chore: initialize Twiggy Genie project foundation`) after JSON/config and hygiene checks.
+
+## 2026-12-22 — Day 1 Phase 2: NestJS Backend Foundation
+
+### Completed
+- Implemented modular NestJS TypeScript foundation in `apps/api`:
+  - `src/config/env.schema.ts` & `src/config/config.module.ts` (`@nestjs/config` + Zod validation, secret-safe errors).
+  - `src/database/prisma.service.ts` & `src/database/database.module.ts` (`PrismaService` with lifecycle connect/disconnect and read-only `checkHealth()`).
+  - `src/health/` (`GET /health` returning `200`/`503` without exposing credentials or internal errors).
+  - `src/common/pipes/validation.pipe.ts`, `src/common/filters/all-exceptions.filter.ts`, and `src/common/middleware/request-logging.middleware.ts`.
+  - Unit tests (`env.schema.spec.ts`, `health.service.spec.ts`) and smoke integration test (`health.smoke.spec.ts`).
+- Updated `apps/api/package.json`, root `package.json`, and `apps/api/README.md` with setup, build, typecheck, test, and health-check documentation.
