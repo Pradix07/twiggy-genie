@@ -20,6 +20,9 @@ export const envSchema = z.object({
       (value) => value.startsWith('postgresql://') || value.startsWith('postgres://'),
       'DATABASE_URL must use the postgresql:// or postgres:// scheme',
     ),
+  SESSION_TTL_HOURS: z.coerce.number().int().min(1).max(720).default(168),
+  // Explicit reverse-proxy hop count (0 = disabled; never blindly trust all proxies).
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

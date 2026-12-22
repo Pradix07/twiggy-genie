@@ -10,6 +10,30 @@ describe('validateEnv', () => {
     expect(result.NODE_ENV).toBe('development');
     expect(result.API_PORT).toBe(4000);
     expect(result.CORS_ORIGIN).toBe('http://localhost:3000');
+    expect(result.TRUST_PROXY_HOPS).toBe(0);
+    expect(result.SESSION_TTL_HOURS).toBe(168);
+  });
+
+  it('validates explicit TRUST_PROXY_HOPS and rejects unsafe values', () => {
+    const enabled = validateEnv({
+      DATABASE_URL: 'postgresql://user:pass@localhost:5432/twiggy_genie',
+      TRUST_PROXY_HOPS: '1',
+    });
+    expect(enabled.TRUST_PROXY_HOPS).toBe(1);
+
+    expect(() =>
+      validateEnv({
+        DATABASE_URL: 'postgresql://user:pass@localhost:5432/twiggy_genie',
+        TRUST_PROXY_HOPS: '-1',
+      }),
+    ).toThrowError(/TRUST_PROXY_HOPS/);
+
+    expect(() =>
+      validateEnv({
+        DATABASE_URL: 'postgresql://user:pass@localhost:5432/twiggy_genie',
+        TRUST_PROXY_HOPS: '10',
+      }),
+    ).toThrowError(/TRUST_PROXY_HOPS/);
   });
 
   it('rejects missing DATABASE_URL without leaking values', () => {

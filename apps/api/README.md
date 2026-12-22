@@ -43,3 +43,8 @@ When PostgreSQL is unreachable, returns `HTTP 503` with `"status": "degraded"` a
 
 ## Out of Scope in Phase 2
 Authentication, commerce endpoints, MCP tools, LangGraph.js agent, and OpenAI integration are scheduled for upcoming phases.
+
+## Security & Deployment Configuration (Day 2)
+- **Argon2id parameters:** `memoryCost: 19456` (19 MiB), `timeCost: 2`, `parallelism: 1` (OWASP-aligned and sized for Railway container limits).
+- **Proxy trust (`TRUST_PROXY_HOPS`):** Defaults to `0` (disabled). Never blindly trust all proxies. When deploying behind Railway's reverse proxy, explicitly set `TRUST_PROXY_HOPS=1` so client IPs and rate limiting resolve accurately.
+- **Rate limiting:** Uses NestJS `@nestjs/throttler` in-memory storage (`5 req / 60s` on `/auth/register` and `/auth/login`). Effective for single-instance deployments; migrate to shared Redis-backed storage before scaling to multiple API replicas.

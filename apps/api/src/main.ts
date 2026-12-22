@@ -14,6 +14,15 @@ async function bootstrap(): Promise<void> {
   const configService = app.get<ConfigService<AppEnv, true>>(ConfigService);
   const port = configService.get('API_PORT', { infer: true });
   const corsOrigin = configService.get('CORS_ORIGIN', { infer: true });
+  const trustProxyHops = configService.get('TRUST_PROXY_HOPS', { infer: true });
+
+  // Only trust an explicit number of proxy hops (disabled when 0; never blindly trust all proxies).
+  if (trustProxyHops > 0) {
+    const expressApp = app.getHttpAdapter().getInstance() as {
+      set: (key: string, value: number) => void;
+    };
+    expressApp.set('trust proxy', trustProxyHops);
+  }
 
   app.enableCors({
     origin: corsOrigin.split(',').map((origin) => origin.trim()).filter(Boolean),
