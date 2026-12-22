@@ -8,5 +8,8 @@
     "build": "echo \"Phase 0 scaffold: API build pending\"",
     "typecheck": "echo \"Phase 0 scaffold: API typecheck pending\"",
     "lint": "echo \"Phase 0 scaffold: API lint pending\""
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3"
   }
 }
