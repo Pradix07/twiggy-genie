@@ -432,6 +432,9 @@ model OrderConfirmation {
   totalAmount          Int                @map("total_amount") // integer paise
   requiresHighValueAck Boolean            @default(false) @map("requires_high_value_ack") // true when totalAmount > 200000 paise (INR 2,000)
   status               ConfirmationStatus @default(PENDING)
+  approvedAt           DateTime?          @map("approved_at")
+  highValueApprovedAt  DateTime?          @map("high_value_approved_at")
+  approvalTokenHash    String?            @unique @map("approval_token_hash")
   expiresAt            DateTime           @map("expires_at") // 10-minute TTL
   consumedAt           DateTime?          @map("consumed_at")
   createdAt            DateTime           @default(now()) @map("created_at")

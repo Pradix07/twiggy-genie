@@ -7,6 +7,7 @@ import { RequestLoggingMiddleware } from './common/middleware/request-logging.mi
 import { AppConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
+import { OrdersModule } from './orders/orders.module';
 import { RestaurantsModule } from './restaurants/restaurants.module';
 import { UsersModule } from './users/users.module';
 
@@ -26,6 +27,7 @@ import { UsersModule } from './users/users.module';
     AddressesModule,
     RestaurantsModule,
     CartModule,
+    OrdersModule,
   ],
 })
 export class AppModule implements NestModule {

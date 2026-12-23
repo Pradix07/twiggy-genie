@@ -213,7 +213,11 @@ export class AddressesService {
         throw new NotFoundException('Address not found');
       }
     } catch (err: unknown) {
-      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2003') {
+      const isFkViolation =
+        (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2003') ||
+        (err instanceof Prisma.PrismaClientUnknownRequestError &&
+          /23001|restrict_violation|foreign key/i.test(err.message));
+      if (isFkViolation) {
         throw new ConflictException(
           'Address is referenced by an existing order confirmation and cannot be deleted',
         );
