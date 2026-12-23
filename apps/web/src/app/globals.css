@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: #0d0d0d;
+  --color-surface: #171717;
+  --color-surface-secondary: #1f1f1f;
+  --color-foreground: #f5f0e8;
+  --color-muted: #a8a29e;
+  --color-accent: #ea580c;
+  --color-accent-hover: #f97316;
+  --color-border: #292524;
+
+  --font-serif: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-canvas: #0d0d0d;
+  --bg-surface: #171717;
+  --bg-surface-secondary: #1f1f1f;
+  --text-primary: #f5f0e8;
+  --text-secondary: #a8a29e;
+  --accent-orange: #ea580c;
+  --accent-orange-hover: #f97316;
+  --border-subtle: #292524;
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: rgba(234, 88, 12, 0.35);
+  color: #f5f0e8;
+}
+
+/* Visible accessible focus ring matching the burnt-orange accent */
+:focus-visible {
+  outline: 2px solid #ea580c;
+  outline-offset: 2px;
+}
