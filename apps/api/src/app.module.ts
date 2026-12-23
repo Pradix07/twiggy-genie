@@ -1,6 +1,7 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AddressesModule } from './addresses/addresses.module';
+import { AgentModule } from './agent/agent.module';
 import { AuthModule } from './auth/auth.module';
 import { CartModule } from './cart/cart.module';
 import { RequestLoggingMiddleware } from './common/middleware/request-logging.middleware';
@@ -28,6 +29,7 @@ import { UsersModule } from './users/users.module';
     RestaurantsModule,
     CartModule,
     OrdersModule,
+    AgentModule,
   ],
 })
 export class AppModule implements NestModule {

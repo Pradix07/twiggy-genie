@@ -23,6 +23,13 @@ export const envSchema = z.object({
   SESSION_TTL_HOURS: z.coerce.number().int().min(1).max(720).default(168),
   // Explicit reverse-proxy hop count (0 = disabled; never blindly trust all proxies).
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
+  // AI agent configuration (optional OPENAI_API_KEY so API boots safely when unconfigured).
+  OPENAI_API_KEY: z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    z.string().trim().min(1).optional(),
+  ),
+  OPENAI_MODEL: z.string().trim().min(1).default('gpt-4o-mini'),
+  AGENT_MAX_STEPS: z.coerce.number().int().min(1).max(20).default(8),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

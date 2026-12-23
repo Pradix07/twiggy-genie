@@ -12,6 +12,39 @@ describe('validateEnv', () => {
     expect(result.CORS_ORIGIN).toBe('http://localhost:3000');
     expect(result.TRUST_PROXY_HOPS).toBe(0);
     expect(result.SESSION_TTL_HOURS).toBe(168);
+    expect(result.OPENAI_API_KEY).toBeUndefined();
+    expect(result.OPENAI_MODEL).toBe('gpt-4o-mini');
+    expect(result.AGENT_MAX_STEPS).toBe(8);
+  });
+
+  it('validates optional OPENAI_API_KEY, OPENAI_MODEL, and AGENT_MAX_STEPS safely', () => {
+    const blankKey = validateEnv({
+      DATABASE_URL: 'postgresql://user:pass@localhost:5432/twiggy_genie',
+      OPENAI_API_KEY: '   ',
+    });
+    expect(blankKey.OPENAI_API_KEY).toBeUndefined();
+
+    const custom = validateEnv({
+      DATABASE_URL: 'postgresql://user:pass@localhost:5432/twiggy_genie',
+      OPENAI_MODEL: 'gpt-4o',
+      AGENT_MAX_STEPS: '12',
+    });
+    expect(custom.OPENAI_MODEL).toBe('gpt-4o');
+    expect(custom.AGENT_MAX_STEPS).toBe(12);
+
+    expect(() =>
+      validateEnv({
+        DATABASE_URL: 'postgresql://user:pass@localhost:5432/twiggy_genie',
+        AGENT_MAX_STEPS: '0',
+      }),
+    ).toThrowError(/AGENT_MAX_STEPS/);
+
+    expect(() =>
+      validateEnv({
+        DATABASE_URL: 'postgresql://user:pass@localhost:5432/twiggy_genie',
+        AGENT_MAX_STEPS: '21',
+      }),
+    ).toThrowError(/AGENT_MAX_STEPS/);
   });
 
   it('validates explicit TRUST_PROXY_HOPS and rejects unsafe values', () => {
