@@ -231,6 +231,7 @@ export class GenieGraphService {
     user: AuthenticatedUser,
     threadId: string,
     dto: ResumeThreadDto,
+    accessToken?: string,
   ): Promise<AgentTurnResponse> {
     await this.checkpointerService.ensureSchema();
     const graph = this.getCompiledGraph();
@@ -266,6 +267,7 @@ export class GenieGraphService {
 
     const runContext: GenieTrustedRunContext = {
       user,
+      accessToken,
       approvalToken: dto.decision === 'approved' ? dto.approvalToken?.trim() : undefined,
       idempotencyKey: dto.idempotencyKey ?? `agent-${pendingPreview.confirmationId}`,
     };

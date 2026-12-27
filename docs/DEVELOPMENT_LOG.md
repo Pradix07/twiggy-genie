@@ -77,3 +77,23 @@
 - Live OpenAI GPT inference (`OPENAI_API_KEY` absent in root `.env`).
 - Live Render (`render.yaml`) & Vercel (`apps/web/vercel.json`) cloud deployments (`gh`, `vercel`, and `render` CLIs not installed; no hosting tokens or managed cloud `DATABASE_URL` configured).
 - Official external hidden evaluator not executed locally.
+
+
+## 2026-12-27 — Remote MCP Client, Render Blueprint Fix & Full Live Verification
+
+### Completed & Verified
+- **Remote MCP Client (`apps/api/src/agent/tools/mcp-http-tool.adapter.ts`):**
+  - Added `@modelcontextprotocol/sdk@^1.32.3` to `apps/api` and implemented `McpHttpToolAdapter` implementing `GenieToolPort` over Streamable HTTP (`/mcp`).
+  - Validates remote `tools/list` exposes **exact** 8 locked `GENIE_TOOL_NAMES` (rejects missing/extra tools).
+  - Propagates ephemeral Bearer token (`accessToken`) and out-of-band `x-approval-token` / `Idempotency-Key` via `AsyncLocalStorage` (`GenieTrustedRunContext` -> `TrustedToolContext`) — physically excluded from LLM messages, DB rows, and LangGraph checkpoints.
+  - Timeouts, single retry on idempotent read-only tools only, clean transport/client shutdown, and clean `TOOL_TRANSPORT=local` fallback.
+  - Verified live: `McpHttpToolAdapter` -> `http://127.0.0.1:4100/mcp` -> `http://127.0.0.1:4000` -> PostgreSQL (discovered exact 8 tools, executed `search_restaurants`).
+- **Render Blueprint Fix (`render.yaml`):**
+  - Fixed `MCP_ALLOWED_ORIGINS` -> `CORS_ORIGIN` on `twiggy-genie-mcp` to match `apps/mcp-server/src/config/env.ts` (prevents production `403 Origin not permitted`).
+  - Added `TOOL_TRANSPORT=mcp`, `MCP_SERVER_URL`, and `MCP_REQUEST_TIMEOUT_MS` to `twiggy-genie-api`.
+- **Full Executed Test Totals (0 skipped, 0 failed):**
+  - `apps/api`: `131/131` (incl. all `32` live PostgreSQL integration tests + `PostgresSaver` checkpoint restart + `6` `McpHttpToolAdapter` tests)
+  - `apps/mcp-server`: `18/18` (incl. live `mcp-e2e.integration.spec.ts`)
+  - `apps/web`: `13/13` + clean production build (`20` routes)
+  - Live cleanup confirmed: `120` restaurants, `3,000` dishes, `8` cuisines, `7` allergens, `0` stray users/carts/orders.
+- **OpenAI Key Status:** Confirmed `OPENAI_API_KEY` absent. App boots cleanly and returns explicit HTTP `503` configuration error (`OpenAI chat model is not configured (OPENAI_API_KEY is missing)`) when live GPT chat is requested — zero fabricated AI responses.

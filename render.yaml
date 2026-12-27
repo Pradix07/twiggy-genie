@@ -16,17 +16,23 @@ services:
           name: twiggy-genie-db
           property: connectionString
       - key: CORS_ORIGIN
-        sync: false # Set to exact Vercel frontend URL (e.g. https://twiggy-genie.vercel.app)
+        sync: false # Exact Vercel frontend URL (e.g. https://twiggy-genie.vercel.app)
       - key: SESSION_TTL_HOURS
         value: 168
       - key: TRUST_PROXY_HOPS
         value: 1
       - key: OPENAI_API_KEY
-        sync: false
+        sync: false # Optional at boot; required only for live GPT inference
       - key: OPENAI_MODEL
         value: gpt-4o-mini
       - key: AGENT_MAX_STEPS
         value: 8
+      - key: TOOL_TRANSPORT
+        value: mcp # Use 'local' for in-process fallback or 'mcp' for remote Streamable HTTP /mcp
+      - key: MCP_SERVER_URL
+        sync: false # Deployed MCP server URL (e.g. https://twiggy-genie-mcp.onrender.com/mcp)
+      - key: MCP_REQUEST_TIMEOUT_MS
+        value: 15000
       - key: WEATHER_PROVIDER_ENABLED
         value: "true"
 
@@ -43,11 +49,13 @@ services:
       - key: MCP_PORT
         value: 4100
       - key: API_BASE_URL
-        sync: false # Set to deployed Render API URL (e.g. https://twiggy-genie-api.onrender.com)
+        sync: false # Deployed Render API URL (e.g. https://twiggy-genie-api.onrender.com)
+      - key: CORS_ORIGIN
+        sync: false # Exact Vercel frontend origin (matches apps/mcp-server env schema; no wildcard)
       - key: MCP_ALLOWED_HOSTS
-        sync: false # Set to deployed MCP hostname
-      - key: MCP_ALLOWED_ORIGINS
-        sync: false # Set to deployed Vercel origin
+        sync: false # Deployed MCP hostname without scheme/port (e.g. twiggy-genie-mcp.onrender.com)
+      - key: MCP_REQUEST_TIMEOUT_MS
+        value: 15000
 
 databases:
   - name: twiggy-genie-db

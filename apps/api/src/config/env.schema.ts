@@ -39,6 +39,9 @@ export const envSchema = z.object({
     (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
     z.string().url().optional(),
   ),
+  // Tool transport mode for LangGraph: 'local' (in-process) or 'mcp' (remote Streamable HTTP /mcp).
+  TOOL_TRANSPORT: z.enum(['local', 'mcp']).default('local'),
+  MCP_REQUEST_TIMEOUT_MS: z.coerce.number().int().min(1000).max(60_000).default(15_000),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

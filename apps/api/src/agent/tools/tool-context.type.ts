@@ -21,6 +21,12 @@ export interface PreviewTokenSideChannelPayload {
 export interface TrustedToolContext {
   readonly user?: AuthenticatedUser;
   /**
+   * Ephemeral bearer token from the validated incoming HTTP Authorization header,
+   * kept strictly in-memory (AsyncLocalStorage) to forward to the remote MCP server.
+   * NEVER logged, NEVER persisted in checkpoints/messages, NEVER exposed to the LLM.
+   */
+  readonly accessToken?: string;
+  /**
    * Server-verified approval token issued by the human-only HTTP endpoint
    * (`POST /orders/confirmations/:id/approve`). Never accepted in LLM args.
    */

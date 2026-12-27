@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
   HttpCode,
   HttpStatus,
   Inject,
@@ -19,6 +20,14 @@ import { ListThreadsDto } from './dto/list-threads.dto';
 import { ResumeThreadDto } from './dto/resume-thread.dto';
 import { SendMessageDto } from './dto/send-message.dto';
 import { GenieGraphService } from './genie-graph.service';
+
+function extractBearerToken(header?: string): string | undefined {
+  if (!header) return undefined;
+  const parts = header.trim().split(/\s+/);
+  if (parts.length !== 2 || parts[0].toLowerCase() !== 'bearer') return undefined;
+  const token = parts[1].trim();
+  return token.length > 0 ? token : undefined;
+}
 
 @Controller('agent/threads')
 @UseGuards(AuthGuard)
@@ -61,8 +70,12 @@ export class AgentController {
     @CurrentUser() user: AuthenticatedUser,
     @Param('threadId') threadId: string,
     @Body() dto: SendMessageDto,
+    @Headers('authorization') authHeader: string | undefined,
   ) {
-    return this.genieGraphService.runUserTurn(threadId, dto.message, { user });
+    return this.genieGraphService.runUserTurn(threadId, dto.message, {
+      user,
+      accessToken: extractBearerToken(authHeader),
+    });
   }
 
   @Post(':threadId/resume')
@@ -71,7 +84,13 @@ export class AgentController {
     @CurrentUser() user: AuthenticatedUser,
     @Param('threadId') threadId: string,
     @Body() dto: ResumeThreadDto,
+    @Headers('authorization') authHeader: string | undefined,
   ) {
-    return this.genieGraphService.resumeOrderApproval(user, threadId, dto);
+    return this.genieGraphService.resumeOrderApproval(
+      user,
+      threadId,
+      dto,
+      extractBearerToken(authHeader),
+    );
   }
 }

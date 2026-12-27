@@ -327,6 +327,7 @@ export function buildGenieStateGraph(deps: GenieGraphDependencies) {
       try {
         const trustedToolCtx = {
           user: runCtx.user,
+          accessToken: runCtx.accessToken,
           idempotencyKey: runCtx.idempotencyKey,
           onPreviewTokenIssued: runCtx.onPreviewTokenIssued,
         };
@@ -509,6 +510,7 @@ export function buildGenieStateGraph(deps: GenieGraphDependencies) {
         },
         {
           user: runCtx.user,
+          accessToken: runCtx.accessToken,
           approvalToken,
           idempotencyKey: runCtx.idempotencyKey,
         },

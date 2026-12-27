@@ -61,6 +61,7 @@ export interface PlacedOrderSummary {
  */
 export interface GenieTrustedRunContext {
   readonly user: AuthenticatedUser;
+  readonly accessToken?: string;
   readonly approvalToken?: string;
   readonly idempotencyKey?: string;
   readonly onPreviewTokenIssued?: (payload: PreviewTokenSideChannelPayload) => void;
