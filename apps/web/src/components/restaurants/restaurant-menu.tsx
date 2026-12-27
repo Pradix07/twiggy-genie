@@ -270,6 +270,8 @@ export function RestaurantMenu({
               aria-hidden="true"
             />
             <input
+              id="menu-search"
+              name="q"
               type="search"
               value={queryInput}
               onChange={(e) => {
@@ -315,6 +317,8 @@ export function RestaurantMenu({
             </button>
 
             <select
+              id="menu-spice-limit"
+              name="maxSpiceLevel"
               value={maxSpiceLevel === null ? '' : String(maxSpiceLevel)}
               onChange={(e) => {
                 setMaxSpiceLevel(e.target.value === '' ? null : Number(e.target.value));
@@ -340,6 +344,8 @@ export function RestaurantMenu({
                 aria-hidden="true"
               />
               <select
+                id="menu-sort"
+                name="sort"
                 value={sortValue}
                 onChange={(e) => {
                   setSortValue(e.target.value as MenuSortOption);

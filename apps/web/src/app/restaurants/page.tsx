@@ -20,7 +20,15 @@ const EMPTY_META: PaginationMeta = {
   hasPrev: false,
 };
 
-export default async function RestaurantsPage() {
+export default async function RestaurantsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ cuisine?: string }>;
+}) {
+  const params = await searchParams;
+  const initialCuisine =
+    typeof params?.cuisine === 'string' ? params.cuisine.trim().toLowerCase() : '';
+
   let initialItems: RestaurantSummary[] = [];
   let initialMeta: PaginationMeta = EMPTY_META;
   let initialCuisines: CuisineSummary[] = [];
@@ -28,6 +36,7 @@ export default async function RestaurantsPage() {
 
   const [restaurantsResult, cuisinesResult] = await Promise.allSettled([
     fetchRestaurants({
+      cuisine: initialCuisine || undefined,
       sortBy: 'rating',
       sortOrder: 'desc',
       page: 1,
@@ -69,6 +78,7 @@ export default async function RestaurantsPage() {
           initialItems={initialItems}
           initialMeta={initialMeta}
           initialCuisines={initialCuisines}
+          initialCuisine={initialCuisine}
           initialApiError={initialApiError}
         />
       </div>

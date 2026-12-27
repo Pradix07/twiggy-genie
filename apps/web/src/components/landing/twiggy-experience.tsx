@@ -3,6 +3,7 @@
 import Lenis from 'lenis';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
+import { CurvedFoodCarousel } from '@/components/landing/curved-food-carousel';
 
 export interface GallerySlideData {
   id: string;
@@ -830,6 +831,9 @@ export function TwiggyExperience({
           </div>
         </div>
       </section>
+
+      {/* 2b. Curved 3D Signature Food Showcase Carousel */}
+      <CurvedFoodCarousel />
 
       {/* 3. Pinned 3D Horizontal Gallery (#gallery) */}
       <section

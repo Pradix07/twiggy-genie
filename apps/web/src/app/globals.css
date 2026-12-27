@@ -1125,3 +1125,47 @@ html.lenis body {
 .tg-orbit-slow {
   animation: tg-orbit-slow 24s linear infinite;
 }
+
+/* ------------------------------------------------------------
+   Motion 3: Cinematic 3D Dish Reveal & Detail Modal
+   ------------------------------------------------------------ */
+@keyframes tg-dish-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes tg-dish-spotlight-in {
+  0% {
+    opacity: 0;
+    clip-path: inset(12% 8% 12% 8% round 22px);
+    transform: translate3d(0, 26px, -110px) rotateX(8deg) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0% 0% 0% 0% round 16px);
+    transform: translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+
+.tg-dish-backdrop {
+  animation: tg-dish-backdrop-in 0.26s ease-out both;
+}
+
+.tg-dish-spotlight {
+  transform-origin: 50% 60%;
+  animation: tg-dish-spotlight-in 0.44s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+  will-change: transform, opacity, clip-path;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tg-dish-backdrop,
+  .tg-dish-spotlight {
+    animation: none !important;
+    clip-path: none !important;
+    transform: none !important;
+  }
+}

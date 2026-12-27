@@ -26,6 +26,7 @@ export interface RestaurantDiscoveryProps {
   initialItems: RestaurantSummary[];
   initialMeta: PaginationMeta;
   initialCuisines: CuisineSummary[];
+  initialCuisine?: string;
   initialApiError?: string | null;
 }
 
@@ -85,13 +86,14 @@ export function RestaurantDiscovery({
   initialItems,
   initialMeta,
   initialCuisines,
+  initialCuisine = '',
   initialApiError = null,
 }: RestaurantDiscoveryProps) {
   const [items, setItems] = useState<RestaurantSummary[]>(initialItems);
   const [meta, setMeta] = useState<PaginationMeta>(initialMeta);
   const [queryInput, setQueryInput] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
-  const [selectedCuisine, setSelectedCuisine] = useState<string>('');
+  const [selectedCuisine, setSelectedCuisine] = useState<string>(initialCuisine);
   const [openOnly, setOpenOnly] = useState(false);
   const [priceBand, setPriceBand] = useState<number | null>(null);
   const [sortValue, setSortValue] = useState<SortOptionValue>('rating:desc');
@@ -183,6 +185,8 @@ export function RestaurantDiscovery({
               aria-hidden="true"
             />
             <input
+              id="restaurant-search"
+              name="q"
               type="search"
               value={queryInput}
               onChange={(e) => {
@@ -257,6 +261,8 @@ export function RestaurantDiscovery({
                 aria-hidden="true"
               />
               <select
+                id="restaurant-sort"
+                name="sort"
                 value={sortValue}
                 onChange={(e) => {
                   setSortValue(e.target.value as SortOptionValue);

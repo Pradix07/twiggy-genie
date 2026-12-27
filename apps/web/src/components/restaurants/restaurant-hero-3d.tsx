@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, type MouseEvent } from 'react';
+import { useMemo, useRef, type MouseEvent } from 'react';
 
 export interface BrandPalette {
   name: string;
@@ -67,6 +67,70 @@ const BRAND_PALETTES: readonly Omit<BrandPalette, 'monogram'>[] = [
   },
 ] as const;
 
+/**
+ * Name-specific editorial brand palettes for signature Twiggy Genie kitchens.
+ */
+const SIGNATURE_NAME_PALETTES: ReadonlyArray<{
+  match: string;
+  palette: Omit<BrandPalette, 'monogram'>;
+}> = [
+  {
+    match: 'sweet express',
+    palette: {
+      name: 'saffron-caramel',
+      primary: '#D97706',
+      highlight: '#FDE68A',
+      depth: '#5C2D05',
+      glow: 'rgba(217, 119, 6, 0.30)',
+      ring: 'rgba(253, 230, 138, 0.28)',
+    },
+  },
+  {
+    match: 'biryani hub',
+    palette: {
+      name: 'deep-copper',
+      primary: '#C85A26',
+      highlight: '#F3C4A4',
+      depth: '#4A1E0A',
+      glow: 'rgba(200, 90, 38, 0.30)',
+      ring: 'rgba(243, 196, 164, 0.26)',
+    },
+  },
+  {
+    match: 'tiffin hub',
+    palette: {
+      name: 'ivory-terracotta',
+      primary: '#C07A58',
+      highlight: '#F5ECE0',
+      depth: '#472819',
+      glow: 'rgba(192, 122, 88, 0.26)',
+      ring: 'rgba(245, 236, 224, 0.25)',
+    },
+  },
+  {
+    match: 'green express',
+    palette: {
+      name: 'olive-gold',
+      primary: '#7D8A45',
+      highlight: '#E7D39C',
+      depth: '#2A3015',
+      glow: 'rgba(125, 138, 69, 0.26)',
+      ring: 'rgba(231, 211, 156, 0.24)',
+    },
+  },
+  {
+    match: 'chaat hub',
+    palette: {
+      name: 'chilli-copper',
+      primary: '#C93B2B',
+      highlight: '#F5B2A1',
+      depth: '#4C130C',
+      glow: 'rgba(201, 59, 43, 0.28)',
+      ring: 'rgba(245, 178, 161, 0.24)',
+    },
+  },
+];
+
 function hashString(input: string): number {
   let h = 2166136261;
   for (let i = 0; i < input.length; i += 1) {
@@ -91,6 +155,14 @@ export function getRestaurantBrandPalette(
   restaurantName: string,
   cuisineSlug: string,
 ): BrandPalette {
+  const lower = restaurantName.trim().toLowerCase();
+  const named = SIGNATURE_NAME_PALETTES.find((entry) => lower.includes(entry.match));
+  if (named) {
+    return {
+      ...named.palette,
+      monogram: extractMonogram(restaurantName),
+    };
+  }
   const idx = hashString(`${restaurantId}:${cuisineSlug}`) % BRAND_PALETTES.length;
   return {
     ...BRAND_PALETTES[idx],
@@ -108,9 +180,9 @@ export interface RestaurantHero3DProps {
 }
 
 /**
- * Dimensional 3D typography wordmark hero built purely with CSS perspective,
- * layered extrusion shadows, warm lighting, SVG geometric accent rings, and
- * gentle pointer parallax. Zero AI-generated logos or heavy 3D libraries.
+ * Motion 2: Dimensional 3D typography wordmark hero built purely with CSS perspective,
+ * layered extrusion shadows, warm lighting, SVG geometric orbit rings, and
+ * zero-re-render pointer parallax driven via CSS custom properties on a DOM ref.
  */
 export function RestaurantHero3D({
   restaurantId,
@@ -124,20 +196,33 @@ export function RestaurantHero3D({
     () => getRestaurantBrandPalette(restaurantId, name, cuisineSlug),
     [restaurantId, name, cuisineSlug],
   );
-  const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
+  const stageRef = useRef<HTMLDivElement | null>(null);
 
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
     const py = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
-    setTilt({
-      rx: -py * 9,
-      ry: px * 11,
-    });
+    stage.style.setProperty('--tg-rx', `${(-py * 10).toFixed(2)}deg`);
+    stage.style.setProperty('--tg-ry', `${(px * 12).toFixed(2)}deg`);
+    stage.style.setProperty('--tg-gx', `${(50 + px * 18).toFixed(1)}%`);
+    stage.style.setProperty('--tg-gy', `${(48 + py * 14).toFixed(1)}%`);
   };
 
   const handleMouseLeave = () => {
-    setTilt({ rx: 0, ry: 0 });
+    const stage = stageRef.current;
+    if (!stage) return;
+    stage.style.setProperty('--tg-rx', '0deg');
+    stage.style.setProperty('--tg-ry', '0deg');
+    stage.style.setProperty('--tg-gx', '50%');
+    stage.style.setProperty('--tg-gy', '48%');
   };
 
   const extrudedShadow = [
@@ -146,28 +231,36 @@ export function RestaurantHero3D({
     `0 3px 0 ${palette.depth}`,
     `0 4px 0 ${palette.depth}`,
     `0 5px 0 ${palette.depth}`,
-    `0 6px 0 rgba(0,0,0,0.65)`,
-    `0 14px 32px rgba(0,0,0,0.72)`,
-    `0 0 38px ${palette.glow}`,
+    `0 6px 0 ${palette.depth}`,
+    `0 7px 0 rgba(0,0,0,0.65)`,
+    `0 16px 36px rgba(0,0,0,0.74)`,
+    `0 0 42px ${palette.glow}`,
   ].join(', ');
 
   return (
     <div
+      ref={stageRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative flex min-h-[240px] w-full flex-col items-center justify-center overflow-hidden bg-[#120F0C] px-6 py-12 sm:min-h-[300px] sm:py-16"
-      style={{ perspective: '1100px' }}
+      className="relative flex min-h-[250px] w-full flex-col items-center justify-center overflow-hidden bg-[#120F0C] px-6 py-12 sm:min-h-[320px] sm:py-16"
+      style={{
+        perspective: '1150px',
+        ['--tg-rx' as string]: '0deg',
+        ['--tg-ry' as string]: '0deg',
+        ['--tg-gx' as string]: '50%',
+        ['--tg-gy' as string]: '48%',
+      }}
     >
-      {/* Subtle radial warm ambient spotlight */}
+      {/* Pointer-tracked radial warm ambient spotlight */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
         style={{
-          background: `radial-gradient(ellipse 65% 60% at 50% 48%, ${palette.glow} 0%, rgba(18,15,12,0) 72%)`,
+          background: `radial-gradient(ellipse 65% 60% at var(--tg-gx, 50%) var(--tg-gy, 48%), ${palette.glow} 0%, rgba(18,15,12,0) 72%)`,
         }}
       />
 
-      {/* Architectural SVG orbit lines & monogram watermark */}
+      {/* Architectural SVG orbit lines */}
       <svg
         aria-hidden="true"
         viewBox="0 0 600 260"
@@ -177,8 +270,8 @@ export function RestaurantHero3D({
         <ellipse
           cx="300"
           cy="130"
-          rx="235"
-          ry="78"
+          rx="238"
+          ry="80"
           fill="none"
           stroke={palette.ring}
           strokeWidth="1"
@@ -188,7 +281,7 @@ export function RestaurantHero3D({
         <ellipse
           cx="300"
           cy="130"
-          rx="185"
+          rx="186"
           ry="58"
           fill="none"
           stroke={palette.ring}
@@ -207,7 +300,7 @@ export function RestaurantHero3D({
       {/* Faint giant background monogram */}
       <span
         aria-hidden="true"
-        className="pointer-events-none select-none text-[130px] font-black leading-none tracking-tighter opacity-[0.045] sm:text-[210px]"
+        className="pointer-events-none select-none text-[130px] font-black leading-none tracking-tighter opacity-[0.048] sm:text-[220px]"
         style={{ color: palette.highlight, position: 'absolute' }}
       >
         {palette.monogram}
@@ -215,19 +308,19 @@ export function RestaurantHero3D({
 
       {/* Floating 3D Wordmark Stage */}
       <div
-        className="tg-float-3d relative z-10 flex max-w-full flex-col items-center text-center transition-transform duration-300 ease-out"
+        className="tg-float-3d relative z-10 flex max-w-full flex-col items-center text-center transition-transform duration-200 ease-out will-change-transform"
         style={{
           transformStyle: 'preserve-3d',
-          transform: `rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg)`,
+          transform: 'rotateX(var(--tg-rx, 0deg)) rotateY(var(--tg-ry, 0deg))',
         }}
       >
         <div
           className="mb-3 inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-[10px] font-semibold uppercase tracking-[0.28em]"
           style={{
             borderColor: palette.ring,
-            backgroundColor: 'rgba(21,18,15,0.75)',
+            backgroundColor: 'rgba(21,18,15,0.78)',
             color: palette.highlight,
-            transform: 'translateZ(18px)',
+            transform: 'translateZ(20px)',
           }}
         >
           <span
@@ -242,11 +335,11 @@ export function RestaurantHero3D({
         </div>
 
         <h1
-          className="max-w-full break-words px-2 text-[clamp(2.1rem,6vw,4.75rem)] font-bold leading-[1.03] tracking-[-0.03em]"
+          className="max-w-full break-words px-2 text-[clamp(2.2rem,6.2vw,4.9rem)] font-bold leading-[1.03] tracking-[-0.03em]"
           style={{
             color: '#F5EFE7',
             textShadow: extrudedShadow,
-            transform: 'translateZ(36px)',
+            transform: 'translateZ(42px)',
           }}
         >
           {name}
@@ -254,10 +347,10 @@ export function RestaurantHero3D({
 
         <div
           aria-hidden="true"
-          className="mt-4 h-[2px] w-24 rounded-full"
+          className="mt-4 h-[2px] w-28 rounded-full"
           style={{
             background: `linear-gradient(90deg, transparent, ${palette.primary}, ${palette.highlight}, ${palette.primary}, transparent)`,
-            transform: 'translateZ(12px)',
+            transform: 'translateZ(14px)',
           }}
         />
       </div>
@@ -296,13 +389,13 @@ export function RestaurantCardIdentity({
   return (
     <div
       className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[#13100D] px-4 text-center"
-      style={{ perspective: '600px' }}
+      style={{ perspective: '680px' }}
     >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 transition-opacity duration-500 group-hover:opacity-100"
         style={{
-          opacity: 0.82,
+          opacity: 0.85,
           background: `radial-gradient(ellipse 80% 75% at 50% 50%, ${palette.glow} 0%, rgba(19,16,13,0) 72%)`,
         }}
       />

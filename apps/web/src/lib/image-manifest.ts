@@ -56,6 +56,16 @@ const BASE_DISH_IMAGE_MAP: Readonly<Record<string, string>> = {
   'fruit custard': '/images/dishes/fruit-custard.jpg',
   'hyderabadi chicken biryani': '/images/hero-biryani.jpg',
   'veg hakka noodles': '/images/genie-noodles.jpg',
+  'butter chicken': '/images/dishes/butter-chicken.jpg',
+  'paneer butter masala': '/images/dishes/paneer-butter-masala.jpg',
+  'chole bhature': '/images/dishes/chole-bhature.jpg',
+  'dal makhani': '/images/dishes/dal-makhani.jpg',
+  'veg manchurian': '/images/dishes/veg-manchurian.jpg',
+  'schezwan fried rice': '/images/dishes/schezwan-fried-rice.jpg',
+  'pav bhaji': '/images/dishes/pav-bhaji.jpg',
+  'pani puri': '/images/dishes/pani-puri.jpg',
+  'vada pav': '/images/dishes/vada-pav.jpg',
+  'aloo paratha': '/images/dishes/aloo-paratha.jpg',
 };
 
 export function normalizeBaseDishName(dishName: string): string {
