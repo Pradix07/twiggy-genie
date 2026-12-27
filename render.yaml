@@ -3,10 +3,12 @@ services:
     name: twiggy-genie-api
     runtime: node
     plan: free
-    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm run prisma:generate && pnpm --filter @twiggy-genie/api build
+    buildCommand: pnpm install --frozen-lockfile && pnpm run prisma:generate && pnpm --filter @twiggy-genie/api build
     startCommand: pnpm run db:migrate:deploy && pnpm --filter @twiggy-genie/api start
     healthCheckPath: /health
     envVars:
+      - key: NODE_VERSION
+        value: 22
       - key: NODE_ENV
         value: production
       - key: PORT
@@ -18,7 +20,7 @@ services:
           name: twiggy-genie-db
           property: connectionString
       - key: CORS_ORIGIN
-        sync: false # Set to exact Render frontend URL (e.g. https://twiggy-genie-web.onrender.com)
+        value: https://twiggy-genie-web-z53m.onrender.com
       - key: SESSION_TTL_HOURS
         value: 168
       - key: TRUST_PROXY_HOPS
@@ -30,9 +32,9 @@ services:
       - key: AGENT_MAX_STEPS
         value: 8
       - key: TOOL_TRANSPORT
-        value: mcp # Use 'local' for in-process fallback or 'mcp' for remote Streamable HTTP /mcp
+        value: mcp
       - key: MCP_SERVER_URL
-        sync: false # Set to deployed MCP URL (e.g. https://twiggy-genie-mcp.onrender.com/mcp)
+        value: https://twiggy-genie-mcp-j3ep.onrender.com/mcp
       - key: MCP_REQUEST_TIMEOUT_MS
         value: 15000
       - key: WEATHER_PROVIDER_ENABLED
@@ -42,10 +44,12 @@ services:
     name: twiggy-genie-mcp
     runtime: node
     plan: free
-    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @twiggy-genie/mcp-server build
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @twiggy-genie/mcp-server build
     startCommand: pnpm --filter @twiggy-genie/mcp-server start
     healthCheckPath: /health
     envVars:
+      - key: NODE_VERSION
+        value: 22
       - key: NODE_ENV
         value: production
       - key: PORT
@@ -53,11 +57,11 @@ services:
       - key: MCP_PORT
         value: 4100
       - key: API_BASE_URL
-        sync: false # Set to deployed Render API URL (e.g. https://twiggy-genie-api.onrender.com)
+        value: https://twiggy-genie-api-qeic.onrender.com
       - key: CORS_ORIGIN
-        sync: false # Set to exact Render frontend origin (matches apps/mcp-server env schema; no wildcard)
+        value: https://twiggy-genie-web-z53m.onrender.com
       - key: MCP_ALLOWED_HOSTS
-        sync: false # Set to deployed MCP hostname without scheme/port (e.g. twiggy-genie-mcp.onrender.com)
+        value: twiggy-genie-mcp-j3ep.onrender.com
       - key: MCP_REQUEST_TIMEOUT_MS
         value: 15000
 
@@ -65,16 +69,18 @@ services:
     name: twiggy-genie-web
     runtime: node
     plan: free
-    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @twiggy-genie/web build
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @twiggy-genie/web build
     startCommand: pnpm --filter @twiggy-genie/web exec next start -H 0.0.0.0 -p 3000
     healthCheckPath: /login
     envVars:
+      - key: NODE_VERSION
+        value: 22
       - key: NODE_ENV
         value: production
       - key: PORT
         value: 3000
       - key: NEXT_PUBLIC_API_URL
-        sync: false # Set to exact Render API URL (e.g. https://twiggy-genie-api.onrender.com); rebuild after setting
+        value: https://twiggy-genie-api-qeic.onrender.com
 
 databases:
   - name: twiggy-genie-db
