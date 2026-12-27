@@ -40,6 +40,23 @@ export const mcpEnvSchema = z.object({
   MCP_REQUEST_TIMEOUT_MS: z.coerce.number().int().min(1000).max(60_000).default(15_000),
   MCP_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(10_000).default(120),
   MCP_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(1000).max(3_600_000).default(60_000),
+  /**
+   * Canonical public origin for OAuth 2.1 metadata discovery (RFC 9728 / RFC 8414),
+   * e.g. `https://twiggy-genie-mcp-j3ep.onrender.com`. Derived from request Host if omitted.
+   */
+  MCP_PUBLIC_URL: z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    z
+      .string()
+      .trim()
+      .url('MCP_PUBLIC_URL must be a valid HTTP/HTTPS URL')
+      .refine(
+        (value) => value.startsWith('http://') || value.startsWith('https://'),
+        'MCP_PUBLIC_URL must use http:// or https://',
+      )
+      .optional(),
+  ),
+  OAUTH_CODE_TTL_SECONDS: z.coerce.number().int().min(60).max(600).default(300),
 });
 
 export type McpEnv = z.infer<typeof mcpEnvSchema>;

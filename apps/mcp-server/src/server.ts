@@ -8,6 +8,7 @@ import {
   type ApiAuthContext,
 } from './client/api-client.js';
 import type { McpEnv } from './config/env.js';
+import { buildWwwAuthenticateHeader, createOAuthRouter } from './oauth/oauth-server.js';
 import { registerGenieTools } from './tools/register-tools.js';
 
 export type McpServerFactory = (req: Request) => McpServer;
@@ -194,6 +195,9 @@ export function createMcpApp(
 
   app.use(express.json({ limit: '256kb' }));
 
+  // OAuth 2.1 discovery, DCR, PKCE S256 authorize/token & revocation endpoints.
+  app.use(createOAuthRouter({ env }));
+
   app.get('/health', (_req: Request, res: Response) => {
     res.status(200).json({
       status: 'ok',
@@ -226,6 +230,7 @@ export function createMcpApp(
           ? extractValidBearerHeader(req.headers.authorization)
           : undefined;
       if (!validBearer) {
+        res.setHeader('WWW-Authenticate', buildWwwAuthenticateHeader(env, req));
         res.status(401).json({
           jsonrpc: '2.0',
           error: {

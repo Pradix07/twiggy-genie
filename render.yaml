@@ -59,7 +59,9 @@ services:
       - key: API_BASE_URL
         value: https://twiggy-genie-api-qeic.onrender.com
       - key: CORS_ORIGIN
-        value: https://twiggy-genie-web-z53m.onrender.com
+        value: https://twiggy-genie-web-z53m.onrender.com,https://chatgpt.com
+      - key: MCP_PUBLIC_URL
+        value: https://twiggy-genie-mcp-j3ep.onrender.com
       - key: MCP_ALLOWED_HOSTS
         value: twiggy-genie-mcp-j3ep.onrender.com
       - key: MCP_REQUEST_TIMEOUT_MS
