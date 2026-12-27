@@ -1,68 +1,83 @@
 # Twiggy Genie
 
-A professional AI-powered food ordering platform built as a TypeScript monorepo.
+AI-powered food ordering platform built as a TypeScript `pnpm` monorepo with deterministic safety controls, explicit human order approval, Streamable HTTP MCP tooling, LangGraph.js orchestration, voice ordering, group ordering, and smart recommendations.
 
-> **Current status:** Phase 0 (Foundation & Documentation). Application code, AI agent, authentication, database migrations, MCP tools, and voice features are intentionally **not** implemented yet.
+> **Important:** Payments, courier dispatch, and restaurant fulfillment are **simulated** for the challenge. Real payment gateways and live courier tracking are not integrated.
 
-## Locked Stack
+---
 
-| Layer | Technology |
-| --- | --- |
-| Frontend | Next.js + TypeScript |
-| Backend API | NestJS + TypeScript |
-| Database & ORM | PostgreSQL + Prisma |
-| Agent Orchestration | LangGraph.js |
-| LLM | OpenAI GPT API |
-| Tool Protocol | Official MCP TypeScript SDK |
-| Validation | Zod |
-| Deployment | Vercel (`apps/web`) + Railway (`apps/api`, `apps/mcp-server`, PostgreSQL) |
+## Architecture
 
-## Design Direction
+```mermaid
+flowchart LR
+  Web["Next.js Web + Voice UI (apps/web)"] -->|"HttpOnly Cookie BFF /api/proxy/*"| API["NestJS API (apps/api)"]
+  API --> DB[("PostgreSQL + Prisma (22 models)")]
+  API --> Graph["LangGraph.js Agent + PG Checkpointer"]
+  MCP["MCP Server /mcp (apps/mcp-server)"] -->|"Bearer Forwarding"| API
+  Client["External MCP Clients"] -->|"Streamable HTTP"| MCP
+  API -.->|"Optional when key set"| OpenAI["OpenAI GPT API"]
+  API -.->|"Optional Open-Meteo"| Weather["Weather API"]
+```
 
-Premium restaurant website aesthetic:
-- Deep black / charcoal backgrounds
-- Vivid warm orange accents
-- Cinematic food photography
-- Elegant typography
-- No generic AI dashboard layouts
+## Locked Technology Stack
+- **Frontend:** Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4, Lenis
+- **Backend:** NestJS 11, TypeScript, PostgreSQL, Prisma 6.19.3
+- **AI Agent:** LangGraph.js, PostgreSQL checkpointer, OpenAI GPT API
+- **MCP:** Official MCP TypeScript SDK, Streamable HTTP at `/mcp`
+- **Validation:** Zod + NestJS `ValidationPipe`
+- **Deployment Targets:** Vercel (`apps/web`), Render (`apps/api`, `apps/mcp-server`), Managed PostgreSQL
 
-## Monorepo Structure
+## Exact Eight MCP Tools
+1. `search_restaurants`
+2. `get_menu`
+3. `add_to_cart`
+4. `view_cart`
+5. `preview_order`
+6. `place_order`
+7. `track_order`
+8. `cancel_order`
 
-```text
-Twiggy-Genie/
-├── apps/
-│   ├── web/          # Next.js storefront (Vercel)
-│   ├── api/          # NestJS backend + LangGraph.js + Prisma (Railway)
-│   └── mcp-server/   # Official MCP TypeScript SDK server (Railway)
-├── packages/
-│   └── shared/       # Shared TypeScript types, constants, Zod schemas
-├── data/             # Real dataset placement notes (no invented records)
-├── docs/
-│   ├── PROJECT_BRIEF.md
-│   ├── ARCHITECTURE.md
-│   ├── DEVELOPMENT_ROADMAP.md
-│   └── DEVELOPMENT_LOG.md
-├── .env.example
-├── .gitignore
-├── package.json
-├── pnpm-workspace.yaml
-└── tsconfig.base.json
+Human approval endpoints (`/orders/confirmations/:id/approve` and `/orders/confirmations/:id/approve-high-value`) are **never** exposed as MCP tools.
+
+## Features
+- **Auth & Profiles:** Argon2id hashing, opaque SHA-256 session tokens, HttpOnly BFF cookies, diet/allergen/spice/budget preferences, multi-address CRUD.
+- **Commerce Catalog:** 120 restaurants, 3,000 dishes, 8 cuisines, 7 allergens, `Asia/Kolkata` schedule evaluation (including overnight hours), ETA breakdown.
+- **Cart & Secure Checkout:** Atomic versioned carts, integer paise pricing, SHA-256 snapshot confirmation (10-min TTL), single-use explicit human approval, separate high-value (> ₹2,000) confirmation modal, idempotent placement, lifecycle tracking & pre-dispatch cancellation.
+- **Group Ordering:** Host-created shared carts, CSPRNG expiring/rotatable invite codes, combined allergen hard-blocking across all participants, participant ownership checks, host-only checkout.
+- **Smart Food Suggestions:** Deterministic dietary/allergen/spice/budget filtering before meal-period/history/optional real weather ranking, with explicit selection reasons.
+- **Voice Genie Assistant:** Animated culinary SVG/CSS companion (idle, listening, processing, speaking), browser SpeechRecognition + `speechSynthesis`, mute/stop controls, duplicate-command guard, text fallback, wired to LangGraph `/agent/threads/*`.
+- **Evaluation Endpoint:** `POST /api/eval/token` + reproducible runner (`node scripts/eval-runner.mjs`).
+
+## Local Setup
+
+```bash
+pnpm install
+# Copy .env.example to .env and configure DATABASE_URL (+ optional OPENAI_API_KEY)
+pnpm run prisma:generate
+pnpm run db:migrate:deploy
+pnpm exec prisma db seed   # Requires official data/restaurants.json & data/dishes.json
+```
+
+Start services:
+```bash
+pnpm --filter @twiggy-genie/api dev         # http://localhost:4000
+pnpm --filter @twiggy-genie/mcp-server dev  # http://localhost:4100/mcp
+pnpm --filter @twiggy-genie/web dev         # http://localhost:3000
 ```
 
 ## Documentation
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- [docs/API_REFERENCE.md](docs/API_REFERENCE.md)
+- [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md)
+- [docs/SECURITY.md](docs/SECURITY.md)
+- [docs/EVALUATION.md](docs/EVALUATION.md)
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
+- [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md)
 
-- [Project Brief](docs/PROJECT_BRIEF.md) — Vision, design direction, requirements, good-to-have features, bonus features, and Phase 0 scope
-- [Architecture](docs/ARCHITECTURE.md) — System design, data flow, deployment topology, and the eight required MCP tool names
-- [Development Roadmap](docs/DEVELOPMENT_ROADMAP.md) — Phased implementation plan
-- [Development Log](docs/DEVELOPMENT_LOG.md) — Chronological engineering log
-- [Dataset Guide](data/README.md) — Placement and integrity rules for real dataset files
-
-## Local Setup (Phase 0)
-
-1. Ensure Node.js `>=20` and `pnpm` (via Corepack: `corepack enable`) are available.
-2. Copy `.env.example` to `.env` once local credentials are ready (never commit `.env`).
-3. Do not run migrations or start services yet — Phase 0 contains directory scaffolding and documentation only.
-
-## Git Status
-
-Repository is initialized locally and prepared for GitHub. No commits, pushes, or remotes have been configured automatically.
+## Screenshots
+_Placeholders — add production screenshots after Render/Vercel deployment:_
+- Landing Page: `[TODO: screenshot]`
+- Restaurant Discovery & Menu: `[TODO: screenshot]`
+- Voice Genie Assistant: `[TODO: screenshot]`
+- Group Ordering Room: `[TODO: screenshot]`
+- Cart, Approval & High-Value Modals: `[TODO: screenshot]`

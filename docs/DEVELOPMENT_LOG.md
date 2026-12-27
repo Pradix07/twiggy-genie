@@ -46,3 +46,34 @@
   - `src/common/pipes/validation.pipe.ts`, `src/common/filters/all-exceptions.filter.ts`, and `src/common/middleware/request-logging.middleware.ts`.
   - Unit tests (`env.schema.spec.ts`, `health.service.spec.ts`) and smoke integration test (`health.smoke.spec.ts`).
 - Updated `apps/api/package.json`, root `package.json`, and `apps/api/README.md` with setup, build, typecheck, test, and health-check documentation.
+
+
+## 2026-12-27 — Final Submission Completion (Group Ordering, Smart Suggestions, Eval, Complete Frontend & Voice Genie)
+
+### Completed & Verified
+- **Evaluation (`apps/api/src/eval/` + `scripts/eval-runner.mjs`):**
+  - Implemented `POST /api/eval/token` (rate-limited, strict Zod/class-validator DTO, isolated `eval+<uuid>@eval.twiggygenie.local` users, SHA-256 hashed bearer tokens).
+  - Live runner executed all 40 supplied intents (`40/40`, `100%`, `0` constraint violations, `105 ms` avg latency) and `8/8` security/isolation checks. Synthetic eval users cleaned from PostgreSQL afterward.
+- **Smart Food Suggestions (`apps/api/src/suggestions/`):**
+  - `GET /suggestions` with deterministic filtering (Asia/Kolkata operating hours, dish availability, diet/Jain, excluded allergens, spice level, integer paise budget) before ranking (meal period, order history, optional real Open-Meteo weather when `WEATHER_PROVIDER_ENABLED=true`, never fabricated).
+- **Group Ordering (`apps/api/src/groups/`):**
+  - Full lifecycle over existing Prisma `GroupOrder`/`GroupParticipant`/`GroupParticipantAllergen` schema: create, list, join by CSPRNG expiring code, rotate code, lock/unlock, cancel, add/update/remove own items (strict combined allergen hard-blocking across all participants), host-only preview, atomic idempotent checkout with explicit human approval + high-value (> ₹2,000) confirmation.
+- **Web Storefront (`apps/web`):**
+  - Applied Cliff-House-inspired editorial design (`Inter Tight`, `#EDE3D8` warm sand, `#15120F` charcoal, `#C07A58` terracotta, floating pill nav, Lenis smooth scroll, bespoke generated local hero/band visuals, pinned 3D gallery backed by live API, 4-stage clip-path process wipe, parallax closing band).
+  - Added HttpOnly-cookie BFF routes (`/api/auth/login`, `/register`, `/logout`, `/me`, `/api/proxy/[...path]`).
+  - Built all missing screens: `/login`, `/signup`, `/dashboard`, `/profile` (preferences + address CRUD), `/cart` (with explicit approval & high-value > ₹2,000 modals), `/orders`, `/orders/[id]` (timeline + cancel), `/suggestions`, `/groups`, `/groups/[id]`, `/voice` (original animated SVG/CSS Voice Genie companion with STT/TTS/mute/stop/text fallback wired to LangGraph `/agent/threads/*`).
+  - Wired real `Add` to cart buttons on `/restaurants/[id]` dish cards.
+- **Documentation & Deployment Configs:**
+  - Updated `README.md`; created `docs/SECURITY.md`, `docs/API_REFERENCE.md`, `docs/EVALUATION.md`, `docs/DEPLOYMENT.md` (incl. 20-min walkthrough), `render.yaml`, `apps/web/vercel.json`.
+
+### Verification Summary
+- `prisma validate` & `prisma migrate status`: valid, 3 migrations up to date.
+- `apps/api`: typecheck PASS, lint PASS, build PASS, `94/94` unit tests PASS (`31` DB-integration tests skipped without live flag).
+- `apps/mcp-server`: typecheck PASS, lint PASS, build PASS, `17/17` unit tests PASS (`1` E2E skipped).
+- `apps/web`: typecheck PASS, lint PASS (`0` errors, `0` warnings), `13/13` unit tests PASS, production build PASS (`20` routes incl. 5 BFF API routes).
+- Live HTTP probes confirmed all web, API, and MCP routes responding `200`.
+
+### Blocked by External Credentials / Manual Steps
+- Live OpenAI GPT inference (`OPENAI_API_KEY` absent in root `.env`).
+- Live Render (`render.yaml`) & Vercel (`apps/web/vercel.json`) cloud deployments (`gh`, `vercel`, and `render` CLIs not installed; no hosting tokens or managed cloud `DATABASE_URL` configured).
+- Official external hidden evaluator not executed locally.
