@@ -254,18 +254,16 @@ export default function VoicePage() {
         const tid = await ensureThread();
         const res = await bffFetch<{
           status?: string;
-          reply?: string;
-          assistantMessage?: string;
-          interrupt?: PendingInterrupt;
+          message?: string;
+          approvalRequest?: PendingInterrupt | null;
           toolCalls?: Array<{ name?: string }>;
         }>(`/api/proxy/agent/threads/${encodeURIComponent(tid)}/messages`, {
           method: 'POST',
-          body: { content: text },
+          body: { message: text },
         });
 
         const reply =
-          res.reply ??
-          res.assistantMessage ??
+          res.message ??
           (res.status === 'awaiting_approval'
             ? 'Your order preview is ready. Please review the details and approve explicitly.'
             : 'Done.');
@@ -276,8 +274,8 @@ export default function VoicePage() {
           { id: `a-${Date.now()}`, role: 'assistant', content: reply, toolTrace },
         ]);
 
-        if (res.status === 'awaiting_approval' && res.interrupt) {
-          setPendingInterrupt(res.interrupt);
+        if (res.status === 'awaiting_approval' && res.approvalRequest) {
+          setPendingInterrupt(res.approvalRequest);
         } else {
           setPendingInterrupt(null);
         }
@@ -349,7 +347,7 @@ export default function VoicePage() {
     try {
       await bffFetch(`/api/proxy/agent/threads/${encodeURIComponent(threadId)}/resume`, {
         method: 'POST',
-        body: { decision: 'reject' },
+        body: { decision: 'rejected' },
       });
       const msg = 'Order approval cancelled. Nothing was placed.';
       setMessages((prev) => [...prev, { id: `sys-${Date.now()}`, role: 'assistant', content: msg }]);

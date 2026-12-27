@@ -22,11 +22,12 @@ interface OrderDetail {
   id: string;
   orderNumber: string;
   status: string;
+  restaurantId: string;
   subtotalPaise: number;
   deliveryFeePaise: number;
   taxAmountPaise: number;
   totalAmountPaise: number;
-  restaurant: { name: string; city: string };
+  restaurant?: { name: string; city: string };
   deliveryAddressSnapshot: {
     label?: string;
     line1?: string;
@@ -130,7 +131,9 @@ export default function OrderDetailPage() {
             {order.orderNumber}
           </h1>
           <p className="mt-1 text-sm text-[#8E8277]">
-            {order.restaurant.name} · {order.restaurant.city}
+            {order.restaurant
+              ? `${order.restaurant.name} · ${order.restaurant.city}`
+              : `Restaurant ${order.restaurantId}`}
           </p>
         </div>
         <div className="flex items-center gap-3">

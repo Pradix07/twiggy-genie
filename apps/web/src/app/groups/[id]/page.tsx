@@ -123,7 +123,13 @@ export default function GroupDetailPage() {
 
       const approved = await bffFetch<{ approvalToken: string }>(
         `/api/proxy/orders/confirmations/${preview.confirmationId}/approve`,
-        { method: 'POST', body: { previewToken: preview.previewToken } },
+        {
+          method: 'POST',
+          body: {
+            previewToken: preview.previewToken,
+            expectedTotalPaise: preview.totalAmountPaise,
+          },
+        },
       );
 
       if (preview.requiresHighValueAck) {
@@ -133,7 +139,13 @@ export default function GroupDetailPage() {
         if (!hvOk) return;
         await bffFetch(
           `/api/proxy/orders/confirmations/${preview.confirmationId}/approve-high-value`,
-          { method: 'POST', body: { previewToken: preview.previewToken } },
+          {
+            method: 'POST',
+            body: {
+              approvalToken: approved.approvalToken,
+              expectedTotalPaise: preview.totalAmountPaise,
+            },
+          },
         );
       }
 

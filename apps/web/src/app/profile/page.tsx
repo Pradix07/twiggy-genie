@@ -138,7 +138,7 @@ export default function ProfilePage() {
   const setDefault = async (id: string) => {
     setErrMsg(null);
     try {
-      await bffFetch(`/api/proxy/addresses/${id}/default`, { method: 'PATCH' });
+      await bffFetch(`/api/proxy/addresses/${id}/default`, { method: 'POST' });
       await loadAll();
     } catch (err) {
       setErrMsg(err instanceof BffApiError ? err.message : 'Failed to set default address.');

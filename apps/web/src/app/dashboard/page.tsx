@@ -43,8 +43,9 @@ interface OrderRow {
   id: string;
   orderNumber: string;
   status: string;
+  restaurantId: string;
   totalAmountPaise: number;
-  restaurant: { name: string };
+  restaurant?: { name: string };
   placedAt: string;
 }
 
@@ -227,7 +228,9 @@ export default function DashboardPage() {
                 <Card className="flex flex-wrap items-center justify-between gap-4 p-4 transition-colors hover:border-[#C07A58]/50">
                   <div>
                     <p className="text-sm font-medium text-[#F2EEE8]">{order.orderNumber}</p>
-                    <p className="text-xs text-[#8E8277]">{order.restaurant.name}</p>
+                    <p className="text-xs text-[#8E8277]">
+                      {order.restaurant?.name ?? `Restaurant ${order.restaurantId}`}
+                    </p>
                   </div>
                   <div className="flex items-center gap-3">
                     <Badge variant={order.status === 'CANCELLED' ? 'closed' : 'accent'}>

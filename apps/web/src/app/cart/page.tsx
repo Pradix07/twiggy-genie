@@ -52,11 +52,13 @@ interface PreviewResponse {
   previewToken: string;
   expiresAt: string;
   requiresHighValueAck: boolean;
-  subtotalPaise: number;
-  deliveryFeePaise: number;
-  taxAmountPaise: number;
-  totalAmountPaise: number;
-  warnings?: Array<{ code: string; message: string }>;
+  pricing: {
+    subtotalPaise: number;
+    deliveryFeePaise: number;
+    taxAmountPaise: number;
+    totalAmountPaise: number;
+    totalAmountInr: number;
+  };
 }
 
 export default function CartPage() {
@@ -173,7 +175,10 @@ export default function CartPage() {
         `/api/proxy/orders/confirmations/${preview.confirmationId}/approve`,
         {
           method: 'POST',
-          body: { previewToken: preview.previewToken },
+          body: {
+            previewToken: preview.previewToken,
+            expectedTotalPaise: preview.pricing.totalAmountPaise,
+          },
         },
       );
       setApprovalToken(res.approvalToken);
@@ -197,7 +202,10 @@ export default function CartPage() {
     try {
       await bffFetch(`/api/proxy/orders/confirmations/${preview.confirmationId}/approve-high-value`, {
         method: 'POST',
-        body: { previewToken: preview.previewToken },
+        body: {
+          approvalToken,
+          expectedTotalPaise: preview.pricing.totalAmountPaise,
+        },
       });
       setHighValueReady(true);
       setShowHighValueModal(false);
@@ -215,7 +223,6 @@ export default function CartPage() {
       headers: { 'idempotency-key': generateIdempotencyKey('web-order') },
       body: {
         confirmationId: prev.confirmationId,
-        previewToken: prev.previewToken,
         approvalToken: aToken,
       },
     });
@@ -430,7 +437,7 @@ export default function CartPage() {
             <p className="text-xs leading-relaxed text-[#8E8277]">
               Authoritative server total:{' '}
               <strong className="text-[#F2EEE8]">
-                {formatPaiseToInr(preview.totalAmountPaise)}
+                {formatPaiseToInr(preview.pricing.totalAmountPaise)}
               </strong>
               . Valid until {new Date(preview.expiresAt).toLocaleTimeString()}.
             </p>
@@ -464,7 +471,7 @@ export default function CartPage() {
               Step 2 · High-Value Order Guard (&gt; ₹2,000)
             </p>
             <h2 id="hv-modal-title" className="text-xl font-medium text-[#F2EEE8]">
-              Reconfirm {formatPaiseToInr(preview.totalAmountPaise)}
+              Reconfirm {formatPaiseToInr(preview.pricing.totalAmountPaise)}
             </h2>
             <p className="text-xs leading-relaxed text-[#8E8277]">
               This order exceeds the ₹2,000 safety threshold. Confirm explicitly to authorize

@@ -12,8 +12,9 @@ interface OrderSummary {
   id: string;
   orderNumber: string;
   status: string;
+  restaurantId: string;
   totalAmountPaise: number;
-  restaurant: { name: string; city: string };
+  restaurant?: { name: string; city: string };
   placedAt: string;
   items: Array<{ id: string; quantity: number; dishNameSnapshot: string }>;
 }
@@ -77,8 +78,8 @@ export default function OrdersPage() {
                 <div>
                   <p className="text-sm font-medium text-[#F2EEE8]">{order.orderNumber}</p>
                   <p className="mt-0.5 text-xs text-[#8E8277]">
-                    {order.restaurant.name} · {order.items?.length ?? 0} item(s) ·{' '}
-                    {new Date(order.placedAt).toLocaleString()}
+                    {order.restaurant?.name ?? order.restaurantId} · {order.items?.length ?? 0}{' '}
+                    item(s) · {new Date(order.placedAt).toLocaleString()}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
