@@ -24,7 +24,6 @@ const { PrismaClient } = requireFromApi('@prisma/client');
 
 const TIMEZONE = 'Asia/Kolkata';
 const ALLOWED_VEG_TYPES = new Set(['veg', 'nonveg', 'egg']);
-const BATCH_SIZE = 200;
 
 function toSlug(value) {
   return String(value)
@@ -251,83 +250,74 @@ async function runSeed() {
 
   const prisma = new PrismaClient();
   try {
-    // 1. Canonical cuisines & allergens (derived solely from official dataset)
-    const cuisineIdBySlug = new Map();
-    await prisma.$transaction(async (tx) => {
-      for (const c of dataset.cuisines) {
-        const row = await tx.cuisine.upsert({
+    // 1. Canonical cuisines & allergens (bounded non-interactive array transactions — WAN-safe)
+    await prisma.$transaction(
+      dataset.cuisines.map((c) =>
+        prisma.cuisine.upsert({
           where: { slug: c.slug },
           update: { name: c.name },
           create: { slug: c.slug, name: c.name },
-        });
-        cuisineIdBySlug.set(c.slug, row.id);
-      }
+        }),
+      ),
+    );
+    const cuisineRows = await prisma.cuisine.findMany({ select: { id: true, slug: true } });
+    const cuisineIdBySlug = new Map(cuisineRows.map((row) => [row.slug, row.id]));
 
-      for (const a of dataset.allergens) {
-        await tx.allergen.upsert({
+    await prisma.$transaction(
+      dataset.allergens.map((a) =>
+        prisma.allergen.upsert({
           where: { id: a.id },
           update: { displayName: a.displayName },
           create: { id: a.id, displayName: a.displayName },
-        });
-      }
-    });
+        }),
+      ),
+    );
 
-    // 2. Restaurants (preserve R001–R120 verbatim, including untrusted descriptions)
-    await prisma.$transaction(async (tx) => {
-      for (const r of dataset.restaurants) {
-        const cuisineId = cuisineIdBySlug.get(r.cuisineSlug);
-        const payload = {
-          name: r.name,
-          city: r.city,
-          cuisineId,
-          cuisineRaw: r.cuisineRaw,
-          description: r.description,
-          lat: r.lat,
-          lng: r.lng,
-          rating: r.rating,
-          openHoursRaw: r.openHoursRaw,
-          openMinute: r.openMinute,
-          closeMinute: r.closeMinute,
-          spansMidnight: r.spansMidnight,
-          timezone: r.timezone,
-          isOpen: r.isOpen,
-          priceBand: r.priceBand,
-        };
-        await tx.restaurant.upsert({
-          where: { id: r.id },
-          update: payload,
-          create: { id: r.id, ...payload },
-        });
-      }
-    });
+    // 2. Restaurants (preserve R001–R120 verbatim, including untrusted descriptions).
+    // Uses bounded non-interactive batch inserts (zero 5s interactive-transaction P2028 risk).
+    // Re-running is fully idempotent via skipDuplicates and never deletes existing records.
+    const restaurantRows = dataset.restaurants.map((r) => ({
+      id: r.id,
+      name: r.name,
+      city: r.city,
+      cuisineId: cuisineIdBySlug.get(r.cuisineSlug),
+      cuisineRaw: r.cuisineRaw,
+      description: r.description,
+      lat: r.lat,
+      lng: r.lng,
+      rating: r.rating,
+      openHoursRaw: r.openHoursRaw,
+      openMinute: r.openMinute,
+      closeMinute: r.closeMinute,
+      spansMidnight: r.spansMidnight,
+      timezone: r.timezone,
+      isOpen: r.isOpen,
+      priceBand: r.priceBand,
+    }));
+    const RESTAURANT_BATCH_SIZE = 60;
+    for (let i = 0; i < restaurantRows.length; i += RESTAURANT_BATCH_SIZE) {
+      const batch = restaurantRows.slice(i, i + RESTAURANT_BATCH_SIZE);
+      await prisma.restaurant.createMany({
+        data: batch,
+        skipDuplicates: true,
+      });
+    }
 
-    // 3. Dishes in transactional batches (preserve D0001–D3000 verbatim, prices in paise)
-    for (let i = 0; i < dataset.dishes.length; i += BATCH_SIZE) {
-      const batch = dataset.dishes.slice(i, i + BATCH_SIZE);
-      await prisma.$transaction(
-        batch.map((d) =>
-          prisma.dish.upsert({
-            where: { id: d.id },
-            update: {
-              restaurantId: d.restaurantId,
-              name: d.name,
-              vegType: d.vegType,
-              jainFriendly: d.jainFriendly,
-              spiceLevel: d.spiceLevel,
-              price: d.price,
-              prepMinutes: d.prepMinutes,
-              rating: d.rating,
-              isAvailable: d.isAvailable,
-            },
-            create: d,
-          }),
-        ),
-      );
+    // 3. Dishes in bounded batches (preserve D0001–D3000 verbatim, prices in paise).
+    // Uses createMany + skipDuplicates: fast over remote Postgres and completely idempotent.
+    const DISH_BATCH_SIZE = 500;
+    for (let i = 0; i < dataset.dishes.length; i += DISH_BATCH_SIZE) {
+      const batch = dataset.dishes.slice(i, i + DISH_BATCH_SIZE);
+      await prisma.dish.createMany({
+        data: batch,
+        skipDuplicates: true,
+      });
     }
 
     // 4. DishAllergen join rows (idempotent insert; skipDuplicates prevents duplicates on re-run)
-    for (let i = 0; i < dataset.dishAllergenLinks.length; i += BATCH_SIZE) {
-      const batch = dataset.dishAllergenLinks.slice(i, i + BATCH_SIZE);
+    const LINK_BATCH_SIZE = 500;
+    for (let i = 0; i < dataset.dishAllergenLinks.length; i += LINK_BATCH_SIZE) {
+      const batch = dataset.dishAllergenLinks.slice(i, i + LINK_BATCH_SIZE);
       await prisma.dishAllergen.createMany({
         data: batch,
         skipDuplicates: true,
