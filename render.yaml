@@ -64,6 +64,8 @@ services:
         value: https://twiggy-genie-mcp-j3ep.onrender.com
       - key: MCP_ALLOWED_HOSTS
         value: twiggy-genie-mcp-j3ep.onrender.com
+      - key: MCP_REQUIRE_AUTH
+        value: "true"
       - key: MCP_REQUEST_TIMEOUT_MS
         value: 15000
 

@@ -260,6 +260,7 @@ export function createOAuthRouter(options: CreateOAuthRouterOptions): Router {
   };
   router.get('/.well-known/oauth-protected-resource', protectedResourceHandler);
   router.get('/.well-known/oauth-protected-resource/mcp', protectedResourceHandler);
+  router.get('/mcp/.well-known/oauth-protected-resource', protectedResourceHandler);
 
   // ---------------------------------------------------------------------------
   // 2. RFC 8414 Authorization Server Metadata (+ OIDC alias)
@@ -282,7 +283,9 @@ export function createOAuthRouter(options: CreateOAuthRouterOptions): Router {
     });
   };
   router.get('/.well-known/oauth-authorization-server', authServerMetadataHandler);
+  router.get('/.well-known/oauth-authorization-server/mcp', authServerMetadataHandler);
   router.get('/.well-known/openid-configuration', authServerMetadataHandler);
+  router.get('/mcp/.well-known/openid-configuration', authServerMetadataHandler);
 
   // ---------------------------------------------------------------------------
   // 3. RFC 7591 Dynamic Client Registration (DCR)

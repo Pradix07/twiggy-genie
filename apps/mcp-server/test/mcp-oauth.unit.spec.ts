@@ -328,4 +328,56 @@ describe('OAuth 2.1 Authorization Server (ChatGPT MCP Compatible)', () => {
       await stop(server);
     }
   });
+
+  it('enforces 401 WWW-Authenticate challenge when MCP_REQUIRE_AUTH=true and allows ChatGPT CORS + all well-known aliases', async () => {
+    const env = {
+      ...validateMcpEnv({
+        MCP_PUBLIC_URL: 'https://twiggy-genie-mcp-j3ep.onrender.com',
+        MCP_REQUIRE_AUTH: 'true',
+      }),
+      MCP_PORT: 0,
+    };
+    const { start, stop } = createMcpApp(env);
+    const server = await start();
+
+    try {
+      const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+
+      // All 7 discovery paths return 200.
+      for (const p of [
+        '/.well-known/oauth-protected-resource',
+        '/.well-known/oauth-protected-resource/mcp',
+        '/mcp/.well-known/oauth-protected-resource',
+        '/.well-known/oauth-authorization-server',
+        '/.well-known/oauth-authorization-server/mcp',
+        '/.well-known/openid-configuration',
+        '/mcp/.well-known/openid-configuration',
+      ]) {
+        const res = await fetch(`${base}${p}`);
+        expect(res.status).toBe(200);
+      }
+
+      // Browser preflight from ChatGPT succeeds on discovery metadata.
+      const pre = await fetch(`${base}/.well-known/oauth-protected-resource`, {
+        method: 'OPTIONS',
+        headers: { Origin: 'https://chatgpt.com' },
+      });
+      expect(pre.status).toBe(204);
+      expect(pre.headers.get('access-control-allow-origin')).toBe('*');
+
+      // Unauthenticated POST /mcp returns 401 + RFC 9728 WWW-Authenticate header.
+      const challenge = await fetch(`${base}/mcp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: 'https://chatgpt.com' },
+        body: JSON.stringify({ jsonrpc: '2.0', method: 'initialize', id: 1 }),
+      });
+      expect(challenge.status).toBe(401);
+      expect(challenge.headers.get('www-authenticate')).toContain(
+        'https://twiggy-genie-mcp-j3ep.onrender.com/.well-known/oauth-protected-resource/mcp',
+      );
+      expect(challenge.headers.get('access-control-allow-origin')).toBe('https://chatgpt.com');
+    } finally {
+      await stop(server);
+    }
+  });
 });

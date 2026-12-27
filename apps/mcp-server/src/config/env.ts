@@ -57,6 +57,14 @@ export const mcpEnvSchema = z.object({
       .optional(),
   ),
   OAUTH_CODE_TTL_SECONDS: z.coerce.number().int().min(60).max(600).default(300),
+  /**
+   * When true, ALL `/mcp` requests without a valid Bearer token return HTTP 401
+   * with RFC 9728 `WWW-Authenticate: Bearer resource_metadata=...` to trigger
+   * automatic OAuth 2.1 discovery in ChatGPT and strict MCP clients.
+   */
+  MCP_REQUIRE_AUTH: z
+    .preprocess((v) => v === 'true' || v === true, z.boolean())
+    .default(false),
 });
 
 export type McpEnv = z.infer<typeof mcpEnvSchema>;

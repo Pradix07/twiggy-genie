@@ -129,7 +129,11 @@ export function createMcpApp(
   options: CreateMcpAppOptions = {},
 ): CreatedMcpApp {
   const app = express();
-  const allowedOrigins = parseCsvSet(env.CORS_ORIGIN);
+  const allowedOrigins = new Set([
+    ...parseCsvSet(env.CORS_ORIGIN),
+    'https://chatgpt.com',
+    'https://chat.openai.com',
+  ]);
   const allowedHosts = new Set(
     [...parseCsvSet(env.MCP_ALLOWED_HOSTS)].map((h) => h.toLowerCase()),
   );
@@ -161,8 +165,18 @@ export function createMcpApp(
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'no-referrer');
 
+    const isOAuthRoute =
+      req.path.startsWith('/.well-known/') ||
+      req.path.startsWith('/mcp/.well-known/') ||
+      req.path.startsWith('/oauth/');
+
     const origin = req.headers.origin;
-    if (typeof origin === 'string') {
+    if (isOAuthRoute) {
+      // RFC 9728 / RFC 8414 / RFC 7591 discovery & OAuth endpoints allow browser cross-origin reads.
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, Accept');
+    } else if (typeof origin === 'string') {
       if (allowedOrigins.has(origin)) {
         res.setHeader('Access-Control-Allow-Origin', origin);
         res.setHeader('Vary', 'Origin');
@@ -171,7 +185,7 @@ export function createMcpApp(
           'Access-Control-Allow-Headers',
           'Content-Type, Authorization, Accept, Mcp-Session-Id, Last-Event-ID, x-approval-token, Idempotency-Key',
         );
-        res.setHeader('Access-Control-Expose-Headers', 'Mcp-Session-Id');
+        res.setHeader('Access-Control-Expose-Headers', 'Mcp-Session-Id, WWW-Authenticate');
       } else if (req.path === '/mcp' || req.method === 'OPTIONS') {
         res.status(403).json({
           jsonrpc: '2.0',
@@ -207,8 +221,14 @@ export function createMcpApp(
     });
   });
 
-  // DNS rebinding protection + malformed auth header guard on /mcp.
+  // DNS rebinding protection + OAuth 2.1 Bearer challenge guard on /mcp.
   app.use('/mcp', (req: Request, res: Response, next: NextFunction) => {
+    // Allow path-relative /.well-known discovery routes under /mcp to fall through cleanly.
+    if (req.path.startsWith('/.well-known/')) {
+      next();
+      return;
+    }
+
     const hostname = extractHostname(req.headers.host);
     if (!hostname || !allowedHosts.has(hostname)) {
       res.status(403).json({
@@ -222,8 +242,7 @@ export function createMcpApp(
       return;
     }
 
-    // If Authorization header is present, enforce strict Bearer format at the boundary.
-    // Absent Authorization header remains allowed so public catalog tools work.
+    // Strict Bearer check when Authorization is present, OR when MCP_REQUIRE_AUTH=true.
     if (req.headers.authorization !== undefined) {
       const validBearer =
         typeof req.headers.authorization === 'string'
@@ -241,6 +260,17 @@ export function createMcpApp(
         });
         return;
       }
+    } else if (env.MCP_REQUIRE_AUTH) {
+      res.setHeader('WWW-Authenticate', buildWwwAuthenticateHeader(env, req));
+      res.status(401).json({
+        jsonrpc: '2.0',
+        error: {
+          code: -32001,
+          message: 'Authentication required. Complete OAuth 2.1 authorization to connect.',
+        },
+        id: null,
+      });
+      return;
     }
 
     next();
