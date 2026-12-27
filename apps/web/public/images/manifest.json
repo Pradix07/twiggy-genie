@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "generatedAt": null,
+  "note": "Exact ID-keyed image manifest. 0/120 restaurant images and 0/3000 dish images generated yet (blocked pending configured image generation API key and WebP encoder).",
+  "restaurants": {},
+  "dishes": {}
+}

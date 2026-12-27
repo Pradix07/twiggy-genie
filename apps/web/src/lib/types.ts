@@ -54,6 +54,34 @@ export interface SearchRestaurantsResponse {
   allergenFilterSemantics: string;
 }
 
+export interface AllergenSummary {
+  id: string;
+  displayName: string;
+}
+
+export interface MenuItem {
+  id: string;
+  name: string;
+  vegType: 'veg' | 'nonveg' | 'egg';
+  jainFriendly: boolean;
+  spiceLevel: number;
+  allergens: string[];
+  priceInr: number;
+  pricePaise: number;
+  prepMinutes: number;
+  rating: number;
+  isAvailable: boolean;
+  orderable: boolean;
+  eta: EtaEstimate;
+}
+
+export interface RestaurantMenuResponse {
+  restaurant: RestaurantSummary;
+  items: MenuItem[];
+  meta: PaginationMeta;
+  allergenFilterSemantics: string;
+}
+
 export interface HealthResponse {
   status: string;
   service: string;

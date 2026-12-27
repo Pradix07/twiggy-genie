@@ -4,10 +4,10 @@ import { cn } from '@/lib/format';
 export type BadgeVariant = 'neutral' | 'accent' | 'open' | 'closed';
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-  neutral: 'bg-[#1F1F1F] text-[#A8A29E] border-[#292524]',
-  accent: 'bg-[#EA580C]/15 text-[#F97316] border-[#EA580C]/30',
+  neutral: 'bg-[#25201B] text-[#8E8277] border-[rgba(242,238,232,0.14)]',
+  accent: 'bg-[#C07A58]/15 text-[#C07A58] border-[#C07A58]/35',
   open: 'bg-emerald-950/70 text-emerald-300 border-emerald-800/50',
-  closed: 'bg-[#1F1F1F] text-[#A8A29E] border-[#292524]',
+  closed: 'bg-[#25201B] text-[#8E8277] border-[rgba(242,238,232,0.14)]',
 };
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {

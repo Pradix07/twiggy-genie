@@ -1,53 +1,1091 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-background: #0d0d0d;
-  --color-surface: #171717;
-  --color-surface-secondary: #1f1f1f;
-  --color-foreground: #f5f0e8;
-  --color-muted: #a8a29e;
-  --color-accent: #ea580c;
-  --color-accent-hover: #f97316;
-  --color-border: #292524;
+  --color-background: #15120f;
+  --color-surface: #1d1915;
+  --color-surface-secondary: #25201b;
+  --color-foreground: #f2eee8;
+  --color-muted: #8e8277;
+  --color-accent: #c07a58;
+  --color-accent-hover: #d18a66;
+  --color-border: rgba(242, 238, 232, 0.14);
+  --color-sand: #ede3d8;
+  --color-ink: #2a211b;
+  --color-mist: #d6e0e5;
 
-  --font-serif: var(--font-playfair), Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-inter-tight), system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-inter-tight), system-ui, -apple-system, sans-serif;
 }
 
 :root {
   color-scheme: dark;
-  --bg-canvas: #0d0d0d;
-  --bg-surface: #171717;
-  --bg-surface-secondary: #1f1f1f;
-  --text-primary: #f5f0e8;
-  --text-secondary: #a8a29e;
-  --accent-orange: #ea580c;
-  --accent-orange-hover: #f97316;
-  --border-subtle: #292524;
+  --sand: #ede3d8;
+  --mist: #d6e0e5;
+  --acc: #c07a58;
+  --ink: #2a211b;
+  --dark: #15120f;
+  --lt: #f2eee8;
+  --grey: #8e8277;
+  --hero-l1: #8b7f74;
+  --bar-cover: #f4ede4;
+  --card-base: #222222;
+  --band-base: #1d1a1a;
+  --u: min(calc(100vw / 1440), calc(100vh / 900));
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Mapped legacy tokens for subpages */
+  --bg-canvas: var(--dark);
+  --bg-surface: #1d1915;
+  --bg-surface-secondary: #25201b;
+  --text-primary: var(--lt);
+  --text-secondary: var(--grey);
+  --accent-orange: var(--acc);
+  --accent-orange-hover: #d18a66;
+  --border-subtle: rgba(242, 238, 232, 0.14);
 }
 
-html {
-  background-color: var(--bg-canvas);
-  color: var(--text-primary);
-  scroll-behavior: smooth;
-}
-
+html,
 body {
-  background-color: var(--bg-canvas);
-  color: var(--text-primary);
-  font-family: var(--font-sans);
+  background-color: var(--dark);
+  color: var(--lt);
+  font-family: var(--font-inter-tight), system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-::selection {
-  background-color: rgba(234, 88, 12, 0.35);
-  color: #f5f0e8;
+a {
+  color: inherit;
+  text-decoration: none;
 }
 
-/* Visible accessible focus ring matching the burnt-orange accent */
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+::selection {
+  background-color: rgba(192, 122, 88, 0.35);
+  color: var(--lt);
+}
+
 :focus-visible {
-  outline: 2px solid #ea580c;
+  outline: 2px solid var(--acc);
   outline-offset: 2px;
+}
+
+/* Lenis smooth scroll helpers */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* ------------------------------------------------------------
+   Cliff-House Editorial Motion Primitives
+   ------------------------------------------------------------ */
+.tg-eyebrow {
+  font-size: max(10px, calc(11 * var(--u)));
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(242, 238, 232, 0.62);
+}
+
+.tg-ch {
+  display: inline-block;
+  white-space: pre;
+  opacity: 0;
+  filter: blur(8px);
+}
+
+.tg-ch.in {
+  opacity: 1;
+  filter: blur(0);
+  transition: opacity 0.18s ease-out, filter 0.18s ease-out;
+}
+
+.tg-fadeup {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+}
+
+.tg-fadeup.in {
+  opacity: 1;
+  transform: none;
+}
+
+.tg-ln {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+
+.tg-ln > span {
+  display: block;
+  transform: translateY(105%);
+  transition: transform 0.9s var(--ease);
+}
+
+.tg-rv.in .tg-ln > span {
+  transform: none;
+}
+
+.tg-rv.in .tg-ln:nth-child(2) > span {
+  transition-delay: 0.05s;
+}
+
+.tg-rv.in .tg-ln:nth-child(3) > span {
+  transition-delay: 0.1s;
+}
+
+/* ------------------------------------------------------------
+   Floating Pill Navigation
+   ------------------------------------------------------------ */
+.tg-nav {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(30, 25, 21, 0.94);
+  border: 1px solid rgba(242, 238, 232, 0.14);
+  border-radius: 999px;
+  padding: 5px 5px 5px 14px;
+  color: var(--lt);
+  font-size: 12.5px;
+  white-space: nowrap;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.tg-nav-mark {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 12px;
+  color: var(--lt);
+  opacity: 0.95;
+  transition: opacity 0.25s ease;
+}
+
+.tg-nav-mark:hover {
+  opacity: 1;
+}
+
+.tg-nav-link {
+  padding: 7px 13px;
+  opacity: 0.82;
+  border-radius: 999px;
+  transition: opacity 0.25s ease, color 0.25s ease;
+}
+
+.tg-nav-link:hover {
+  opacity: 1;
+}
+
+.tg-nav-link[aria-current='page'] {
+  opacity: 1;
+  color: var(--acc);
+}
+
+.tg-nav-cta {
+  margin-left: 8px;
+  background: var(--lt);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 7px 15px;
+  font-weight: 500;
+  transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.tg-nav-cta:hover {
+  background: var(--sand);
+}
+
+/* ------------------------------------------------------------
+   Hero Section (#hero)
+   ------------------------------------------------------------ */
+.tg-hero {
+  position: relative;
+  height: 330vh;
+  background: var(--sand);
+}
+
+.tg-hero-stick {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--sand);
+}
+
+.tg-hero-media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.tg-hero-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+}
+
+.tg-hero-scrim-l {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(237, 227, 216, 0.92) 0%,
+    rgba(237, 227, 216, 0.78) 30%,
+    rgba(237, 227, 216, 0) 54%
+  );
+  transition: opacity 0.1s linear;
+}
+
+.tg-hero-scrim-b {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 62%;
+  pointer-events: none;
+  background: linear-gradient(
+    0deg,
+    rgba(237, 227, 216, 0.96) 0%,
+    rgba(237, 227, 216, 0.9) 48%,
+    rgba(237, 227, 216, 0) 100%
+  );
+}
+
+.tg-cells {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.tg-copy {
+  position: absolute;
+  left: calc(100 * var(--u));
+  top: calc(330 * var(--u));
+  width: calc(560 * var(--u));
+  z-index: 10;
+  color: var(--ink);
+  will-change: opacity, filter;
+}
+
+.tg-copy p.tg-copy-sub {
+  font-size: max(13px, calc(14.5 * var(--u)));
+  line-height: 1.62;
+  color: var(--grey);
+  max-width: calc(340 * var(--u));
+  margin-bottom: calc(46 * var(--u));
+}
+
+.tg-copy h1 {
+  font-weight: 300;
+  font-size: calc(62 * var(--u));
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+
+.tg-copy h1 .tg-l1 {
+  display: block;
+  color: var(--hero-l1);
+}
+
+.tg-copy h1 .tg-l2 {
+  display: block;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.tg-copy-b {
+  left: auto;
+  right: calc(90 * var(--u));
+  width: calc(600 * var(--u));
+  text-align: right;
+  pointer-events: none;
+}
+
+.tg-copy-b.on {
+  pointer-events: auto;
+}
+
+.tg-copy-b p.tg-copy-sub {
+  margin-left: auto;
+}
+
+.tg-copy-cta {
+  margin-top: calc(34 * var(--u));
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(22 * var(--u));
+  font-size: max(13px, calc(13.5 * var(--u)));
+}
+
+.tg-btn-ink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink);
+  color: var(--sand);
+  border-radius: 999px;
+  padding: calc(12 * var(--u)) calc(22 * var(--u));
+  font-weight: 500;
+  transition: transform 0.25s var(--ease), background-color 0.25s ease;
+}
+
+.tg-btn-ink:hover {
+  background: #15120f;
+  transform: translateY(-1px);
+}
+
+.tg-link-muted {
+  color: var(--grey);
+  transition: color 0.25s ease;
+}
+
+.tg-link-muted:hover {
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------
+   Proof Section (#proof)
+   ------------------------------------------------------------ */
+.tg-proof {
+  background: var(--dark);
+  padding: calc(190 * var(--u)) calc(100 * var(--u)) calc(40 * var(--u));
+}
+
+.tg-proof-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 40px;
+}
+
+.tg-proof h2 {
+  font-weight: 400;
+  font-size: calc(64 * var(--u));
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--lt);
+}
+
+.tg-proof h2 .tg-dim {
+  color: rgba(242, 238, 232, 0.55);
+}
+
+.tg-proof h2 .tg-acc {
+  color: var(--acc);
+}
+
+.tg-proof-copy {
+  max-width: calc(360 * var(--u));
+  font-size: max(13px, calc(14 * var(--u)));
+  line-height: 1.6;
+  color: rgba(242, 238, 232, 0.6);
+}
+
+.tg-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: calc(70 * var(--u));
+  border: 1px solid rgba(242, 238, 232, 0.14);
+  border-radius: calc(12 * var(--u));
+  overflow: hidden;
+}
+
+.tg-stat {
+  padding: calc(26 * var(--u)) calc(28 * var(--u));
+  border-left: 1px solid rgba(242, 238, 232, 0.14);
+}
+
+.tg-stat:first-child {
+  border-left: none;
+}
+
+.tg-stat b {
+  display: block;
+  font-weight: 500;
+  font-size: calc(30 * var(--u));
+  letter-spacing: -0.02em;
+  color: var(--lt);
+}
+
+.tg-stat span {
+  display: block;
+  margin-top: 8px;
+  font-size: max(10px, calc(10.5 * var(--u)));
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(242, 238, 232, 0.5);
+}
+
+/* ------------------------------------------------------------
+   Pinned 3D Horizontal Gallery (#gallery)
+   ------------------------------------------------------------ */
+.tg-gallery {
+  position: relative;
+  background: var(--dark);
+}
+
+.tg-gallery-stick {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  perspective: 1400px;
+}
+
+.tg-gallery-track {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.tg-slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 80vw;
+  height: 100%;
+  will-change: transform;
+}
+
+.tg-slide-txt {
+  position: absolute;
+  left: 8vw;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 27vw;
+  will-change: opacity;
+}
+
+.tg-slide-txt h3 {
+  font-weight: 500;
+  font-size: calc(64 * var(--u));
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  margin: calc(18 * var(--u)) 0 calc(30 * var(--u));
+  min-height: 1.96em;
+  color: var(--lt);
+  white-space: pre-line;
+}
+
+.tg-slide-txt hr {
+  border: 0;
+  border-top: 1px solid rgba(242, 238, 232, 0.18);
+  margin-bottom: calc(18 * var(--u));
+}
+
+.tg-slide-val {
+  font-size: calc(32 * var(--u));
+  font-weight: 400;
+  color: var(--acc);
+  font-variant-numeric: tabular-nums;
+  margin: calc(8 * var(--u)) 0 calc(20 * var(--u));
+}
+
+.tg-slide-desc {
+  font-size: max(13px, calc(14 * var(--u)));
+  line-height: 1.6;
+  color: rgba(242, 238, 232, 0.66);
+  max-width: calc(330 * var(--u));
+}
+
+.tg-slide-more {
+  display: inline-block;
+  margin-top: calc(34 * var(--u));
+  font-size: max(10px, calc(11 * var(--u)));
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgba(242, 238, 232, 0.85);
+  border-bottom: 1px solid rgba(242, 238, 232, 0.4);
+  padding-bottom: 4px;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.tg-slide-more:hover {
+  color: var(--acc);
+  border-color: var(--acc);
+}
+
+.tg-slide-card {
+  position: absolute;
+  left: 41vw;
+  top: 50%;
+  width: 44vw;
+  height: min(62vh, 34vw);
+  margin-top: calc(min(62vh, 34vw) / -2);
+  border-radius: calc(14 * var(--u));
+  overflow: hidden;
+  background: var(--card-base);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  will-change: transform;
+}
+
+.tg-slide-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.tg-gal-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 238, 232, 0.16);
+  background: rgba(21, 18, 15, 0.65);
+  color: rgba(242, 238, 232, 0.78);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 15;
+  backdrop-filter: blur(6px);
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.tg-gal-arrow:hover {
+  color: var(--lt);
+  border-color: rgba(242, 238, 232, 0.45);
+  background: rgba(21, 18, 15, 0.9);
+}
+
+.tg-gal-prev {
+  left: 2vw;
+}
+
+.tg-gal-next {
+  right: 2vw;
+}
+
+.tg-gal-prog {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgba(242, 238, 232, 0.08);
+  z-index: 15;
+}
+
+.tg-gal-prog-bar {
+  height: 100%;
+  background: var(--acc);
+  width: 0%;
+}
+
+/* ------------------------------------------------------------
+   Four-Stage Sticky Process (#process)
+   ------------------------------------------------------------ */
+.tg-process {
+  background: var(--dark);
+  border-top: 1px solid rgba(242, 238, 232, 0.1);
+}
+
+.tg-proc-intro {
+  padding: calc(170 * var(--u)) calc(100 * var(--u)) calc(40 * var(--u));
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 40px;
+}
+
+.tg-proc-intro h2 {
+  font-weight: 400;
+  font-size: calc(60 * var(--u));
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: var(--lt);
+}
+
+.tg-proc-intro h2 .tg-dim {
+  color: rgba(242, 238, 232, 0.55);
+}
+
+.tg-proc-intro h2 .tg-acc {
+  color: var(--acc);
+}
+
+.tg-proc-intro p {
+  max-width: calc(340 * var(--u));
+  font-size: max(13px, calc(14 * var(--u)));
+  line-height: 1.6;
+  color: rgba(242, 238, 232, 0.6);
+}
+
+.tg-proc {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 0 calc(100 * var(--u));
+}
+
+.tg-stage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: calc(460 * var(--u));
+}
+
+.tg-stage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.tg-stage-badge b {
+  display: inline-block;
+  background: var(--acc);
+  color: var(--dark);
+  font-weight: 600;
+  font-size: max(11px, calc(12 * var(--u)));
+  padding: 4px 7px;
+  border-radius: 3px;
+}
+
+.tg-stage h3 {
+  font-weight: 500;
+  font-size: calc(46 * var(--u));
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  margin: calc(22 * var(--u)) 0;
+  color: var(--lt);
+}
+
+.tg-stage p {
+  font-size: max(13px, calc(14.5 * var(--u)));
+  line-height: 1.62;
+  color: rgba(242, 238, 232, 0.66);
+}
+
+.tg-stage-list {
+  list-style: none;
+  margin-top: calc(24 * var(--u));
+}
+
+.tg-stage-list li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: max(10px, calc(11 * var(--u)));
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(242, 238, 232, 0.75);
+  padding: calc(7 * var(--u)) 0;
+}
+
+.tg-stage-list li::before {
+  content: '';
+  display: inline-block;
+  width: 22px;
+  height: 1px;
+  background: var(--acc);
+  flex-shrink: 0;
+}
+
+.tg-pcol {
+  position: relative;
+}
+
+.tg-pcard {
+  position: sticky;
+  top: calc(50vh - min(30vh, 19vw));
+  height: min(60vh, 38vw);
+  border-radius: calc(14 * var(--u));
+  overflow: hidden;
+  margin-left: calc(40 * var(--u));
+  background: var(--card-base);
+}
+
+.tg-lay {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+}
+
+.tg-lay.wipe {
+  clip-path: inset(0 0 0 100%);
+  transition: clip-path 0.36s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.tg-lay.wipe.go {
+  clip-path: inset(0 0 0 0);
+}
+
+.tg-pcard-cap {
+  position: absolute;
+  left: calc(18 * var(--u));
+  bottom: calc(18 * var(--u));
+  z-index: 3;
+  background: rgba(21, 18, 15, 0.82);
+  border: 1px solid rgba(242, 238, 232, 0.12);
+  border-radius: calc(8 * var(--u));
+  padding: calc(9 * var(--u)) calc(14 * var(--u));
+  font-size: max(9.5px, calc(10.5 * var(--u)));
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  line-height: 1.5;
+  color: var(--lt);
+  backdrop-filter: blur(6px);
+}
+
+/* ------------------------------------------------------------
+   Strip & Full-Width Parallax Band (#band)
+   ------------------------------------------------------------ */
+.tg-strip {
+  height: calc(14 * var(--u));
+  min-height: 8px;
+  background: var(--sand);
+}
+
+.tg-band {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--band-base);
+  clip-path: inset(0);
+}
+
+.tg-band-img {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: -5vh;
+  height: 110vh;
+  background-size: cover;
+  background-position: 62% 50%;
+  will-change: transform;
+}
+
+.tg-band-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(10, 9, 9, 0.56), rgba(10, 9, 9, 0) 58%),
+    linear-gradient(0deg, rgba(10, 9, 9, 0.48), rgba(10, 9, 9, 0) 48%);
+}
+
+.tg-band-wash {
+  position: absolute;
+  inset: 0;
+  background: var(--sand);
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.tg-band h2 {
+  position: absolute;
+  left: calc(100 * var(--u));
+  bottom: calc(80 * var(--u));
+  font-weight: 500;
+  font-size: calc(92 * var(--u));
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--lt);
+}
+
+.tg-band-stat {
+  position: absolute;
+  right: calc(100 * var(--u));
+  bottom: calc(86 * var(--u));
+  text-align: right;
+  color: var(--lt);
+}
+
+.tg-band-stat b {
+  display: block;
+  font-weight: 500;
+  font-size: calc(40 * var(--u));
+  letter-spacing: -0.02em;
+}
+
+.tg-band-stat span {
+  display: block;
+  margin-top: 6px;
+  font-size: max(10px, calc(10.5 * var(--u)));
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* ------------------------------------------------------------
+   Small Screens (max-width: 820px or portrait)
+   ------------------------------------------------------------ */
+@media (max-width: 820px), (orientation: portrait) {
+  :root {
+    --u: calc(100vw / 760);
+  }
+
+  .tg-nav {
+    top: 12px;
+    font-size: 11px;
+    padding: 4px 4px 4px 10px;
+    gap: 2px;
+    max-width: calc(100vw - 16px);
+  }
+
+  .tg-nav-mark {
+    margin-right: 4px;
+  }
+
+  .tg-nav-link {
+    padding: 6px 7px;
+  }
+
+  .tg-nav-cta {
+    margin-left: 4px;
+    padding: 6px 11px;
+  }
+
+  .tg-hero-scrim-l {
+    display: none;
+  }
+
+  .tg-hero-scrim-b {
+    display: block;
+  }
+
+  .tg-copy,
+  .tg-copy-b {
+    left: 6vw;
+    right: 6vw;
+    top: auto;
+    bottom: 9vh;
+    width: auto;
+    text-align: left;
+  }
+
+  .tg-copy h1 {
+    font-size: max(34px, calc(62 * var(--u)));
+  }
+
+  .tg-copy p.tg-copy-sub,
+  .tg-copy-b p.tg-copy-sub {
+    font-size: max(13px, calc(14.5 * var(--u)));
+    max-width: 80vw;
+    margin-left: 0;
+    margin-bottom: 22px;
+  }
+
+  .tg-copy-cta {
+    justify-content: flex-start;
+    gap: 16px;
+    font-size: 13px;
+  }
+
+  .tg-btn-ink {
+    padding: 11px 18px;
+  }
+
+  .tg-proof {
+    padding: 120px 6vw 30px;
+  }
+
+  .tg-proof-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .tg-proof h2 {
+    font-size: max(36px, calc(64 * var(--u)));
+  }
+
+  .tg-proof-copy {
+    max-width: 100%;
+  }
+
+  .tg-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 40px;
+  }
+
+  .tg-stat {
+    padding: 20px;
+  }
+
+  .tg-stat:nth-child(odd) {
+    border-left: none;
+  }
+
+  .tg-stat:nth-child(n + 3) {
+    border-top: 1px solid rgba(242, 238, 232, 0.14);
+  }
+
+  .tg-stat b {
+    font-size: 22px;
+  }
+
+  .tg-stat span {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+  }
+
+  .tg-slide {
+    width: 100vw;
+  }
+
+  .tg-slide-txt {
+    left: 7vw;
+    top: 12vh;
+    transform: none;
+    width: 86vw;
+  }
+
+  .tg-slide-txt h3 {
+    font-size: max(32px, calc(64 * var(--u)));
+    margin: 12px 0 18px;
+    min-height: 0;
+  }
+
+  .tg-slide-val {
+    font-size: 24px;
+    margin: 6px 0 12px;
+  }
+
+  .tg-slide-desc {
+    font-size: 13px;
+    max-width: 86vw;
+  }
+
+  .tg-slide-more {
+    margin-top: 18px;
+  }
+
+  .tg-slide-card {
+    left: 7vw;
+    top: auto;
+    bottom: 8vh;
+    width: 86vw;
+    height: 36vh;
+    margin-top: 0;
+  }
+
+  .tg-gal-arrow {
+    display: none;
+  }
+
+  .tg-proc-intro {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 110px 6vw 20px;
+    gap: 18px;
+  }
+
+  .tg-proc-intro h2 {
+    font-size: max(32px, calc(60 * var(--u)));
+  }
+
+  .tg-proc-intro p {
+    max-width: 100%;
+  }
+
+  .tg-proc {
+    display: flex;
+    flex-direction: column;
+    padding: 0 6vw 42vh;
+  }
+
+  .tg-pcol {
+    order: -1;
+    position: sticky;
+    top: 64px;
+    height: 0;
+    z-index: 2;
+  }
+
+  .tg-pcard {
+    position: relative;
+    top: 0;
+    height: 32vh;
+    margin-left: 0;
+  }
+
+  .tg-stage {
+    padding-top: 40vh;
+    min-height: 85vh;
+    max-width: 100%;
+  }
+
+  .tg-stage h3 {
+    font-size: max(28px, calc(46 * var(--u)));
+  }
+
+  .tg-band-img {
+    background-position: 80% 50%;
+  }
+
+  .tg-band h2 {
+    left: 6vw;
+    bottom: 16vh;
+    font-size: max(38px, calc(92 * var(--u)));
+  }
+
+  .tg-band-stat {
+    left: 6vw;
+    right: auto;
+    bottom: 7vh;
+    text-align: left;
+  }
+
+  .tg-band-stat b {
+    font-size: 26px;
+  }
+}
+
+/* ------------------------------------------------------------
+   Reduced Motion
+   ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .tg-ch,
+  .tg-fadeup,
+  .tg-ln > span {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .tg-cells {
+    display: none !important;
+  }
+
+  .tg-lay.wipe {
+    clip-path: inset(0 0 0 0) !important;
+    transition: none !important;
+  }
 }

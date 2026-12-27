@@ -9,13 +9,13 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { RestaurantCard } from '@/components/restaurants/restaurant-card';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { fetchRestaurants } from '@/lib/api-client';
-import { cn, pickUniqueCuisineImages } from '@/lib/format';
+import { cn } from '@/lib/format';
 import type {
   CuisineSummary,
   PaginationMeta,
@@ -70,7 +70,7 @@ function RestaurantGridSkeleton() {
           <div className="space-y-2.5 p-3.5">
             <Skeleton className="h-5 w-3/4" />
             <Skeleton className="h-3.5 w-1/2" />
-            <div className="flex justify-between border-t border-[#292524] pt-3">
+            <div className="flex justify-between border-t border-[rgba(242,238,232,0.14)] pt-3">
               <Skeleton className="h-3.5 w-16" />
               <Skeleton className="h-3.5 w-8" />
             </div>
@@ -171,20 +171,15 @@ export function RestaurantDiscovery({
     setPage(1);
   };
 
-  const cardImages = useMemo(
-    () => pickUniqueCuisineImages(items.map((r) => r.cuisine?.slug)),
-    [items],
-  );
-
   return (
     <div>
       {/* Search & Controls Panel */}
-      <div className="rounded-lg border border-[#292524] bg-[#171717] p-3.5 sm:p-4">
+      <div className="rounded-lg border border-[rgba(242,238,232,0.14)] bg-[#1D1915] p-3.5 sm:p-4">
         <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
           {/* Search Input */}
           <div className="relative flex-1">
             <Search
-              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#78716C]"
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#8E8277]"
               aria-hidden="true"
             />
             <input
@@ -196,7 +191,7 @@ export function RestaurantDiscovery({
               }}
               placeholder="Search restaurants or cuisines..."
               aria-label="Search restaurants or cuisines"
-              className="h-10 w-full rounded-md border border-[#292524] bg-[#0D0D0D] pr-9 pl-9 text-sm text-[#F5F0E8] placeholder:text-[#78716C] transition-colors focus:border-[#EA580C] focus:outline-none"
+              className="h-10 w-full rounded-md border border-[rgba(242,238,232,0.14)] bg-[#15120F] pr-9 pl-9 text-sm text-[#F2EEE8] placeholder:text-[#8E8277] transition-colors focus:border-[#C07A58] focus:outline-none"
             />
             {queryInput ? (
               <button
@@ -207,7 +202,7 @@ export function RestaurantDiscovery({
                   setPage(1);
                 }}
                 aria-label="Clear search"
-                className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[#78716C] transition-colors hover:text-[#F5F0E8]"
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[#8E8277] transition-colors hover:text-[#F2EEE8]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -226,15 +221,15 @@ export function RestaurantDiscovery({
               className={cn(
                 'inline-flex h-10 items-center gap-1.5 rounded-md border px-3.5 text-xs font-medium tracking-wide transition-colors',
                 openOnly
-                  ? 'border-[#EA580C] bg-[#EA580C]/15 text-[#F97316]'
-                  : 'border-[#292524] bg-[#0D0D0D] text-[#A8A29E] hover:border-[#EA580C]/40 hover:text-[#F5F0E8]',
+                  ? 'border-[#C07A58] bg-[#C07A58]/15 text-[#D18A66]'
+                  : 'border-[rgba(242,238,232,0.14)] bg-[#15120F] text-[#8E8277] hover:border-[#C07A58]/40 hover:text-[#F2EEE8]',
               )}
             >
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Open Now</span>
             </button>
 
-            <div className="inline-flex h-10 items-center rounded-md border border-[#292524] bg-[#0D0D0D] p-0.5">
+            <div className="inline-flex h-10 items-center rounded-md border border-[rgba(242,238,232,0.14)] bg-[#15120F] p-0.5">
               {PRICE_BAND_OPTIONS.map((opt) => (
                 <button
                   key={opt.label}
@@ -247,8 +242,8 @@ export function RestaurantDiscovery({
                   className={cn(
                     'h-full rounded px-2.5 text-xs font-medium transition-colors',
                     priceBand === opt.value
-                      ? 'bg-[#EA580C] text-[#F5F0E8]'
-                      : 'text-[#A8A29E] hover:text-[#F5F0E8]',
+                      ? 'bg-[#C07A58] text-[#F2EEE8]'
+                      : 'text-[#8E8277] hover:text-[#F2EEE8]',
                   )}
                 >
                   {opt.label}
@@ -258,7 +253,7 @@ export function RestaurantDiscovery({
 
             <div className="relative flex items-center">
               <SlidersHorizontal
-                className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[#78716C]"
+                className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[#8E8277]"
                 aria-hidden="true"
               />
               <select
@@ -268,10 +263,10 @@ export function RestaurantDiscovery({
                   setPage(1);
                 }}
                 aria-label="Sort restaurants"
-                className="h-10 rounded-md border border-[#292524] bg-[#0D0D0D] pr-7 pl-8 text-xs font-medium text-[#F5F0E8] focus:border-[#EA580C] focus:outline-none"
+                className="h-10 rounded-md border border-[rgba(242,238,232,0.14)] bg-[#15120F] pr-7 pl-8 text-xs font-medium text-[#F2EEE8] focus:border-[#C07A58] focus:outline-none"
               >
                 {SORT_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value} className="bg-[#171717] text-[#F5F0E8]">
+                  <option key={opt.value} value={opt.value} className="bg-[#1D1915] text-[#F2EEE8]">
                     {opt.label}
                   </option>
                 ))}
@@ -282,7 +277,7 @@ export function RestaurantDiscovery({
 
         {/* Cuisine Filter Chips (scrollable strip on narrow mobile, wraps cleanly on desktop) */}
         {initialCuisines.length > 0 ? (
-          <div className="mt-3 flex flex-nowrap items-center gap-1.5 overflow-x-auto border-t border-[#292524] pt-3 pb-0.5 sm:flex-wrap sm:overflow-visible">
+          <div className="mt-3 flex flex-nowrap items-center gap-1.5 overflow-x-auto border-t border-[rgba(242,238,232,0.14)] pt-3 pb-0.5 sm:flex-wrap sm:overflow-visible">
             <button
               type="button"
               aria-pressed={selectedCuisine === ''}
@@ -293,8 +288,8 @@ export function RestaurantDiscovery({
               className={cn(
                 'shrink-0 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
                 selectedCuisine === ''
-                  ? 'border-[#EA580C] bg-[#EA580C] text-[#F5F0E8]'
-                  : 'border-[#292524] bg-[#0D0D0D] text-[#A8A29E] hover:border-[#EA580C]/40 hover:text-[#F5F0E8]',
+                  ? 'border-[#C07A58] bg-[#C07A58] text-[#F2EEE8]'
+                  : 'border-[rgba(242,238,232,0.14)] bg-[#15120F] text-[#8E8277] hover:border-[#C07A58]/40 hover:text-[#F2EEE8]',
               )}
             >
               All Cuisines
@@ -311,8 +306,8 @@ export function RestaurantDiscovery({
                 className={cn(
                   'shrink-0 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
                   selectedCuisine === cuisine.slug
-                    ? 'border-[#EA580C] bg-[#EA580C] text-[#F5F0E8]'
-                    : 'border-[#292524] bg-[#0D0D0D] text-[#A8A29E] hover:border-[#EA580C]/40 hover:text-[#F5F0E8]',
+                    ? 'border-[#C07A58] bg-[#C07A58] text-[#F2EEE8]'
+                    : 'border-[rgba(242,238,232,0.14)] bg-[#15120F] text-[#8E8277] hover:border-[#C07A58]/40 hover:text-[#F2EEE8]',
                 )}
               >
                 {cuisine.name}{' '}
@@ -325,13 +320,13 @@ export function RestaurantDiscovery({
 
       {/* Results Summary Bar */}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-[#A8A29E]">
+        <p className="text-sm text-[#8E8277]">
           {loading ? (
             'Updating results...'
           ) : (
             <>
-              Showing <span className="font-medium text-[#F5F0E8]">{items.length}</span> of{' '}
-              <span className="font-medium text-[#F5F0E8]">{meta.total}</span> restaurants
+              Showing <span className="font-medium text-[#F2EEE8]">{items.length}</span> of{' '}
+              <span className="font-medium text-[#F2EEE8]">{meta.total}</span> restaurants
               {openOnly ? ' currently open' : ''}
             </>
           )}
@@ -340,7 +335,7 @@ export function RestaurantDiscovery({
           <button
             type="button"
             onClick={clearAllFilters}
-            className="text-xs font-medium text-[#EA580C] transition-colors hover:text-[#F97316]"
+            className="text-xs font-medium text-[#C07A58] transition-colors hover:text-[#D18A66]"
           >
             Clear all filters
           </button>
@@ -350,10 +345,10 @@ export function RestaurantDiscovery({
       {/* Error State */}
       {error ? (
         <Card className="mt-8 p-10 text-center">
-          <p className="font-serif text-lg font-medium text-[#F5F0E8]">
+          <p className="font-medium text-lg font-medium text-[#F2EEE8]">
             Could not load restaurants
           </p>
-          <p className="mx-auto mt-2 max-w-md text-sm text-[#A8A29E]">{error}</p>
+          <p className="mx-auto mt-2 max-w-md text-sm text-[#8E8277]">{error}</p>
           <div className="mt-6">
             <Button variant="outline" size="md" onClick={() => void loadRestaurants(page)}>
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
@@ -365,10 +360,10 @@ export function RestaurantDiscovery({
         <RestaurantGridSkeleton />
       ) : items.length === 0 ? (
         <Card className="mt-8 p-10 text-center">
-          <p className="font-serif text-lg font-medium text-[#F5F0E8]">
+          <p className="font-medium text-lg font-medium text-[#F2EEE8]">
             No restaurants match your filters
           </p>
-          <p className="mx-auto mt-2 max-w-md text-sm text-[#A8A29E]">
+          <p className="mx-auto mt-2 max-w-md text-sm text-[#8E8277]">
             Try broadening your search term, selecting another cuisine, or turning off Open Now.
           </p>
           {hasActiveFilters ? (
@@ -387,7 +382,6 @@ export function RestaurantDiscovery({
                 key={restaurant.id}
                 restaurant={restaurant}
                 index={idx}
-                imageSrcOverride={cardImages[idx]}
               />
             ))}
           </div>
@@ -396,7 +390,7 @@ export function RestaurantDiscovery({
           {meta.totalPages > 1 ? (
             <nav
               aria-label="Restaurant pagination"
-              className="mt-10 flex items-center justify-between border-t border-[#292524] pt-6"
+              className="mt-10 flex items-center justify-between border-t border-[rgba(242,238,232,0.14)] pt-6"
             >
               <Button
                 variant="outline"
@@ -411,9 +405,9 @@ export function RestaurantDiscovery({
                 <span>Previous</span>
               </Button>
 
-              <p className="text-xs text-[#A8A29E]">
-                Page <span className="font-medium text-[#F5F0E8]">{meta.page}</span> of{' '}
-                <span className="font-medium text-[#F5F0E8]">{meta.totalPages}</span>
+              <p className="text-xs text-[#8E8277]">
+                Page <span className="font-medium text-[#F2EEE8]">{meta.page}</span> of{' '}
+                <span className="font-medium text-[#F2EEE8]">{meta.totalPages}</span>
               </p>
 
               <Button

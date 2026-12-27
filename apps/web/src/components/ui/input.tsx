@@ -10,14 +10,14 @@ export function Input({ label, error, id, className, ...props }: InputProps) {
   return (
     <div className="flex flex-col gap-1.5">
       {label ? (
-        <label htmlFor={id} className="text-xs font-medium tracking-wide text-[#A8A29E]">
+        <label htmlFor={id} className="text-xs font-medium tracking-wide text-[#8E8277]">
           {label}
         </label>
       ) : null}
       <input
         id={id}
         className={cn(
-          'h-11 w-full rounded-md border border-[#292524] bg-[#171717] px-3.5 text-sm text-[#F5F0E8] placeholder:text-[#78716C] transition-colors focus:border-[#EA580C] focus:outline-none',
+          'h-11 w-full rounded-lg border border-[rgba(242,238,232,0.14)] bg-[#1D1915] px-3.5 text-sm text-[#F2EEE8] placeholder:text-[#8E8277]/70 transition-colors focus:border-[#C07A58] focus:outline-none',
           error ? 'border-red-500/70' : '',
           className,
         )}

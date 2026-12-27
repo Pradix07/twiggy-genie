@@ -7,13 +7,13 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-[#EA580C] text-[#F5F0E8] hover:bg-[#F97316] border border-[#EA580C] hover:border-[#F97316]',
+    'bg-[#C07A58] text-[#15120F] hover:bg-[#D18A66] border border-[#C07A58] hover:border-[#D18A66]',
   secondary:
-    'bg-[#1F1F1F] text-[#F5F0E8] hover:bg-[#292524] border border-[#292524]',
+    'bg-[#25201B] text-[#F2EEE8] hover:bg-[#2F2922] border border-[rgba(242,238,232,0.14)]',
   outline:
-    'bg-transparent text-[#F5F0E8] border border-[#292524] hover:border-[#EA580C] hover:text-[#F97316]',
+    'bg-transparent text-[#F2EEE8] border border-[rgba(242,238,232,0.18)] hover:border-[#C07A58] hover:text-[#C07A58]',
   ghost:
-    'bg-transparent text-[#A8A29E] hover:text-[#F5F0E8] border border-transparent hover:bg-[#171717]',
+    'bg-transparent text-[#8E8277] hover:text-[#F2EEE8] border border-transparent hover:bg-[#1D1915]',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -23,7 +23,7 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
 };
 
 const BASE_CLASSES =
-  'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap select-none';
+  'inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap select-none';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;

@@ -10,8 +10,8 @@ export function Card({ elevated = false, className, children, ...props }: CardPr
   return (
     <div
       className={cn(
-        'rounded-lg border border-[#292524] transition-colors duration-200',
-        elevated ? 'bg-[#1F1F1F]' : 'bg-[#171717]',
+        'rounded-xl border border-[rgba(242,238,232,0.12)] transition-colors duration-200',
+        elevated ? 'bg-[#25201B]' : 'bg-[#1D1915]',
         className,
       )}
       {...props}

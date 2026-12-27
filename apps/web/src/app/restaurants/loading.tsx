@@ -3,8 +3,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export default function RestaurantsLoading() {
   return (
-    <div className="bg-[#0D0D0D]">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+    <div className="bg-[#15120F]">
+      <div className="mx-auto max-w-7xl px-4 pt-24 pb-16 sm:px-6 sm:pt-28 lg:px-8">
         <div className="mb-6 space-y-2.5">
           <Skeleton className="h-3 w-28" />
           <Skeleton className="h-9 w-72" />

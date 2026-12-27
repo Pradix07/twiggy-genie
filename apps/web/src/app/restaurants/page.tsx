@@ -49,17 +49,17 @@ export default async function RestaurantsPage() {
   }
 
   return (
-    <div className="bg-[#0D0D0D]">
-      <div className="mx-auto max-w-7xl px-4 pt-10 pb-14 sm:px-6 sm:pt-12 lg:px-8">
+    <div className="bg-[#15120F]">
+      <div className="mx-auto max-w-7xl px-4 pt-24 pb-16 sm:px-6 sm:pt-28 lg:px-8">
         {/* Editorial Heading */}
         <header className="mb-6 max-w-2xl scroll-mt-20">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#EA580C]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C07A58]">
             Curated Catalog
           </p>
-          <h1 className="mt-2 font-serif text-3xl font-semibold leading-[1.15] tracking-tight text-[#F5F0E8] sm:text-4xl">
-            Explore <span className="text-[#EA580C]">Restaurants</span>
+          <h1 className="mt-2 font-medium text-3xl font-semibold leading-[1.15] tracking-tight text-[#F2EEE8] sm:text-4xl">
+            Explore <span className="text-[#C07A58]">Restaurants</span>
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#A8A29E]">
+          <p className="mt-2 text-sm leading-relaxed text-[#8E8277]">
             Filter by cuisine, price band, and live opening hours powered by authoritative
             restaurant schedules.
           </p>
