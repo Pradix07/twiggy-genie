@@ -30,6 +30,15 @@ export const envSchema = z.object({
   ),
   OPENAI_MODEL: z.string().trim().min(1).default('gpt-4o-mini'),
   AGENT_MAX_STEPS: z.coerce.number().int().min(1).max(20).default(8),
+  // Optional real weather provider (Open-Meteo, no API key required). Disabled by default so tests stay offline.
+  WEATHER_PROVIDER_ENABLED: z
+    .preprocess((v) => (v === 'true' || v === true ? true : false), z.boolean())
+    .default(false),
+  // Optional MCP server URL for remote Streamable HTTP integration checks.
+  MCP_SERVER_URL: z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    z.string().url().optional(),
+  ),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

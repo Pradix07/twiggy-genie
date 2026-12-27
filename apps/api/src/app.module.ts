@@ -7,9 +7,12 @@ import { CartModule } from './cart/cart.module';
 import { RequestLoggingMiddleware } from './common/middleware/request-logging.middleware';
 import { AppConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
+import { EvalModule } from './eval/eval.module';
+import { GroupsModule } from './groups/groups.module';
 import { HealthModule } from './health/health.module';
 import { OrdersModule } from './orders/orders.module';
 import { RestaurantsModule } from './restaurants/restaurants.module';
+import { SuggestionsModule } from './suggestions/suggestions.module';
 import { UsersModule } from './users/users.module';
 
 @Module({
@@ -30,6 +33,9 @@ import { UsersModule } from './users/users.module';
     CartModule,
     OrdersModule,
     AgentModule,
+    GroupsModule,
+    SuggestionsModule,
+    EvalModule,
   ],
 })
 export class AppModule implements NestModule {
