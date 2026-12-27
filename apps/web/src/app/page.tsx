@@ -72,15 +72,19 @@ function splitTitleTwoLines(name: string): [string, string] {
 }
 
 async function loadLandingData() {
+  const signal = AbortSignal.timeout(3500);
   const [restaurantsRes, cuisinesRes] = await Promise.allSettled([
-    fetchRestaurants({
-      openOnly: true,
-      sortBy: 'rating',
-      sortOrder: 'desc',
-      page: 1,
-      limit: 4,
-    }),
-    fetchCuisines(),
+    fetchRestaurants(
+      {
+        openOnly: true,
+        sortBy: 'rating',
+        sortOrder: 'desc',
+        page: 1,
+        limit: 4,
+      },
+      { signal },
+    ),
+    fetchCuisines({ signal }),
   ]);
 
   const totalCuisines =
