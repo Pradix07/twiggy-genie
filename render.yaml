@@ -2,13 +2,15 @@ services:
   - type: web
     name: twiggy-genie-api
     runtime: node
-    plan: starter
+    plan: free
     buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm run prisma:generate && pnpm --filter @twiggy-genie/api build
     startCommand: pnpm run db:migrate:deploy && pnpm --filter @twiggy-genie/api start
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production
+      - key: PORT
+        value: 4000
       - key: API_PORT
         value: 4000
       - key: DATABASE_URL
@@ -39,13 +41,15 @@ services:
   - type: web
     name: twiggy-genie-mcp
     runtime: node
-    plan: starter
+    plan: free
     buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @twiggy-genie/mcp-server build
     startCommand: pnpm --filter @twiggy-genie/mcp-server start
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production
+      - key: PORT
+        value: 4100
       - key: MCP_PORT
         value: 4100
       - key: API_BASE_URL
@@ -59,5 +63,5 @@ services:
 
 databases:
   - name: twiggy-genie-db
-    plan: starter
+    plan: free
     postgresMajorVersion: "16"
