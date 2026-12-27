@@ -1,16 +1,11 @@
-import { ArrowLeft, Clock, MapPin, Star, UtensilsCrossed } from 'lucide-react';
-import Image from 'next/image';
+import { ArrowLeft, Clock, MapPin, Star } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { RestaurantHero3D } from '@/components/restaurants/restaurant-hero-3d';
 import { RestaurantMenu } from '@/components/restaurants/restaurant-menu';
 import { Badge } from '@/components/ui/badge';
 import { fetchAllergens, fetchRestaurantById, fetchRestaurantMenu } from '@/lib/api-client';
-import {
-  formatEtaLabel,
-  formatPriceBand,
-  formatRating,
-} from '@/lib/format';
-import { getRestaurantImagePath } from '@/lib/image-manifest';
+import { formatEtaLabel, formatPriceBand, formatRating } from '@/lib/format';
 import type { AllergenSummary, MenuItem, PaginationMeta } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -55,11 +50,16 @@ export default async function RestaurantDetailPage({
   const allergens: AllergenSummary[] =
     allergensResult.status === 'fulfilled' ? allergensResult.value : [];
 
-  const imageSrc = getRestaurantImagePath(restaurant.id);
   const etaLabel = formatEtaLabel(
     restaurant.eta.totalEtaMinutes,
     restaurant.eta.estimatedPrepMinutes,
   );
+
+  // Restaurant-specific top-rated recommendations derived strictly from THIS restaurant's dishes.
+  const signaturePicks = [...initialItems]
+    .filter((d) => d.isAvailable)
+    .sort((a, b) => b.rating - a.rating)
+    .slice(0, 3);
 
   return (
     <div className="bg-[#15120F]">
@@ -72,47 +72,30 @@ export default async function RestaurantDetailPage({
           <span>Back to Restaurants</span>
         </Link>
 
-        {/* Restaurant Hero Summary */}
-        <div className="mt-5 overflow-hidden rounded-xl border border-[rgba(242,238,232,0.14)] bg-[#1D1915]">
-          <div className="relative aspect-[16/6] w-full bg-[#1A1613]">
-            {imageSrc ? (
-              <Image
-                src={imageSrc}
-                alt={`${restaurant.name} — ${restaurant.cuisine.name}`}
-                fill
-                priority
-                sizes="(max-width: 1152px) 100vw, 1152px"
-                className="object-cover object-center"
-              />
-            ) : (
-              <div
-                className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#1A1613] text-[#6D6258]"
-                aria-hidden="true"
-              >
-                <UtensilsCrossed className="h-7 w-7" />
-                <span className="text-xs font-medium uppercase tracking-[0.2em]">
-                  {restaurant.cuisine.name}
-                </span>
-              </div>
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#1D1915] via-[#1D1915]/30 to-transparent" />
-            <div className="absolute top-4 left-4">
+        {/* Dimensional 3D Branded Restaurant Hero */}
+        <div className="mt-5 overflow-hidden rounded-2xl border border-[rgba(242,238,232,0.14)] bg-[#1D1915]">
+          <div className="relative">
+            <RestaurantHero3D
+              restaurantId={restaurant.id}
+              name={restaurant.name}
+              cuisineName={restaurant.cuisine.name}
+              cuisineSlug={restaurant.cuisine.slug}
+              city={restaurant.city}
+              isOpen={restaurant.availability.isOrderable}
+            />
+            <div className="absolute top-4 left-4 z-20">
               <Badge variant={restaurant.availability.isOrderable ? 'open' : 'closed'}>
                 {restaurant.availability.isOrderable ? 'Open Now' : 'Closed'}
               </Badge>
             </div>
+            <div className="absolute top-4 right-4 z-20">
+              <Badge variant="neutral">{restaurant.id}</Badge>
+            </div>
           </div>
 
           <div className="p-5 sm:p-7">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C07A58]">
-              {restaurant.cuisine.name}
-            </p>
-            <h1 className="mt-1.5 font-medium text-2xl font-semibold leading-[1.15] text-[#F2EEE8] sm:text-4xl">
-              {restaurant.name}
-            </h1>
-
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-[#8E8277]">
-              <span className="inline-flex items-center gap-1.5 text-[#F2EEE8]">
+            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 text-sm text-[#8E8277]">
+              <span className="inline-flex items-center gap-1.5 font-medium text-[#F2EEE8]">
                 <Star className="h-4 w-4 fill-[#C07A58] text-[#C07A58]" aria-hidden="true" />
                 {formatRating(restaurant.rating)}
               </span>
@@ -135,14 +118,30 @@ export default async function RestaurantDetailPage({
             </div>
 
             {restaurant.description ? (
-              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#8E8277]">
+              <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[#8E8277]">
                 {restaurant.description}
               </p>
+            ) : null}
+
+            {signaturePicks.length > 0 ? (
+              <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[rgba(242,238,232,0.12)] pt-4">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#C07A58]">
+                  Top Picks Here:
+                </span>
+                {signaturePicks.map((pick) => (
+                  <span
+                    key={pick.id}
+                    className="rounded-full border border-[rgba(242,238,232,0.14)] bg-[#15120F] px-3 py-1 text-xs text-[#F2EEE8]"
+                  >
+                    {pick.name} · ★ {formatRating(pick.rating)}
+                  </span>
+                ))}
+              </div>
             ) : null}
           </div>
         </div>
 
-        {/* Live Menu & Dish Browsing */}
+        {/* Live Restaurant-Scoped Menu & Dish Browsing */}
         <RestaurantMenu
           restaurantId={restaurant.id}
           restaurantName={restaurant.name}

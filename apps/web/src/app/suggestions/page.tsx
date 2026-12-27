@@ -1,6 +1,7 @@
 'use client';
 
 import { Cloud, Flame, Plus, Sparkles } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -8,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { BffApiError, bffFetch } from '@/lib/bff-client';
 import { formatPaiseToInr } from '@/lib/format';
+import { resolveDishImagePath } from '@/lib/image-manifest';
 
 interface SuggestionItem {
   dishId: string;
@@ -190,50 +192,66 @@ export default function SuggestionsPage() {
         </Card>
       ) : (
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {(data?.items ?? []).map((item) => (
-            <Card key={item.dishId} className="flex flex-col justify-between p-5">
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h2 className="text-base font-medium text-[#F2EEE8]">{item.dishName}</h2>
-                    <Link
-                      href={`/restaurants/${item.restaurantId}`}
-                      className="text-xs text-[#C07A58] hover:underline"
-                    >
-                      {item.restaurantName} · {item.city}
-                    </Link>
+          {(data?.items ?? []).map((item) => {
+            const imgSrc = resolveDishImagePath(item.dishId, item.dishName);
+            return (
+              <Card key={item.dishId} className="group flex flex-col justify-between overflow-hidden">
+                {imgSrc ? (
+                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#14110E]">
+                    <Image
+                      src={imgSrc}
+                      alt={item.dishName}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                    />
                   </div>
-                  <span className="text-sm font-medium tabular-nums text-[#F2EEE8]">
-                    {formatPaiseToInr(item.pricePaise)}
-                  </span>
+                ) : null}
+                <div className="flex flex-1 flex-col justify-between p-5">
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h2 className="text-base font-medium text-[#F2EEE8]">{item.dishName}</h2>
+                        <Link
+                          href={`/restaurants/${item.restaurantId}`}
+                          className="text-xs text-[#C07A58] hover:underline"
+                        >
+                          {item.restaurantName} · {item.city}
+                        </Link>
+                      </div>
+                      <span className="text-sm font-medium tabular-nums text-[#F2EEE8]">
+                        {formatPaiseToInr(item.pricePaise)}
+                      </span>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      <Badge variant="accent">{item.vegType.toUpperCase()}</Badge>
+                      {item.jainFriendly ? <Badge>Jain</Badge> : null}
+                      <Badge>
+                        <Flame className="h-3 w-3" aria-hidden="true" /> {item.spiceLevel}/5
+                      </Badge>
+                    </div>
+
+                    <ul className="mt-3 space-y-1 text-xs text-[#8E8277]">
+                      {item.reasons.map((r) => (
+                        <li key={r}>· {r}</li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="mt-4 w-full"
+                    onClick={() => void addToCart(item)}
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    Add to Cart
+                  </Button>
                 </div>
-
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  <Badge variant="accent">{item.vegType.toUpperCase()}</Badge>
-                  {item.jainFriendly ? <Badge>Jain</Badge> : null}
-                  <Badge>
-                    <Flame className="h-3 w-3" aria-hidden="true" /> {item.spiceLevel}/5
-                  </Badge>
-                </div>
-
-                <ul className="mt-3 space-y-1 text-xs text-[#8E8277]">
-                  {item.reasons.map((r) => (
-                    <li key={r}>· {r}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <Button
-                variant="outline"
-                size="sm"
-                className="mt-4 w-full"
-                onClick={() => void addToCart(item)}
-              >
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                Add to Cart
-              </Button>
-            </Card>
-          ))}
+              </Card>
+            );
+          })}
         </div>
       )}
     </div>

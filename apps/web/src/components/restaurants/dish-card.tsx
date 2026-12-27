@@ -1,9 +1,12 @@
-import { Clock, Flame, Plus, Star, UtensilsCrossed } from 'lucide-react';
+'use client';
+
+import { Clock, Flame, Plus, Star } from 'lucide-react';
 import Image from 'next/image';
+import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { formatPaiseToInr, formatRating } from '@/lib/format';
-import { getDishImagePath } from '@/lib/image-manifest';
+import { resolveDishImagePath } from '@/lib/image-manifest';
 import type { MenuItem } from '@/lib/types';
 
 export interface DishCardProps {
@@ -35,6 +38,17 @@ const VEG_INDICATOR_STYLES: Record<
   },
 };
 
+function extractInitials(name: string): string {
+  const words = name
+    .replace(/\s*\([^)]*\)\s*$/, '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (words.length === 0) return 'TG';
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return `${words[0][0]}${words[1][0]}`.toUpperCase();
+}
+
 export function DishCard({
   dish,
   restaurantOpen,
@@ -45,33 +59,38 @@ export function DishCard({
   const indicator = VEG_INDICATOR_STYLES[dish.vegType] ?? VEG_INDICATOR_STYLES.veg;
   const priceLabel = formatPaiseToInr(dish.pricePaise);
   const spiceLevel = Math.max(0, Math.min(5, Math.trunc(dish.spiceLevel)));
-  const imageSrc = getDishImagePath(dish.id);
+  const resolvedSrc = resolveDishImagePath(dish.id, dish.name);
+  const [imgFailed, setImgFailed] = useState(false);
+  const showImage = Boolean(resolvedSrc) && !imgFailed;
 
   return (
     <Card
-      className={`flex flex-col justify-between p-4 transition-colors ${
+      className={`group flex flex-col justify-between p-4 transition-all duration-200 ${
         dish.isAvailable
-          ? 'hover:border-[#C07A58]/40'
-          : 'border-[rgba(242,238,232,0.14)]/70 opacity-75'
+          ? 'hover:-translate-y-0.5 hover:border-[#C07A58]/50'
+          : 'border-[rgba(242,238,232,0.1)] opacity-75'
       }`}
     >
       <div className="flex gap-3.5">
-        {/* Dish Thumbnail or Tasteful Dark Placeholder */}
-        <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-[rgba(242,238,232,0.14)] bg-[#25201B] sm:h-24 sm:w-24">
-          {imageSrc ? (
+        {/* Dish Thumbnail (Supplied exact photo) or Tasteful CSS Dark Plate Placeholder */}
+        <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-[rgba(242,238,232,0.14)] bg-[#14110E] sm:h-24 sm:w-24">
+          {showImage && resolvedSrc ? (
             <Image
-              src={imageSrc}
+              src={resolvedSrc}
               alt={dish.name}
               fill
               sizes="96px"
-              className="object-cover object-center"
+              onError={() => setImgFailed(true)}
+              className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
             />
           ) : (
             <div
-              className="flex h-full w-full items-center justify-center bg-[#1A1613]"
+              className="relative flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_center,rgba(192,122,88,0.16)_0%,rgba(20,17,14,1)_72%)]"
               aria-hidden="true"
             >
-              <UtensilsCrossed className="h-5 w-5 text-[#6D6258]" />
+              <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#C07A58]/30 bg-[#1A1512] text-xs font-semibold tracking-wider text-[#F2C9B2]/80 sm:h-14 sm:w-14 sm:text-sm">
+                {extractInitials(dish.name)}
+              </div>
             </div>
           )}
         </div>
@@ -90,7 +109,7 @@ export function DishCard({
               </span>
 
               <div className="min-w-0 flex-1">
-                <h3 className="font-medium text-[15px] font-semibold leading-snug text-[#F2EEE8] sm:text-base">
+                <h3 className="text-[15px] font-semibold leading-snug text-[#F2EEE8] sm:text-base">
                   {dish.name}
                 </h3>
 

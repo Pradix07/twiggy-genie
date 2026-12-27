@@ -34,3 +34,44 @@ export function getImageManifestCounts(): { restaurants: number; dishes: number 
     dishes: Object.keys(manifest.dishes).length,
   };
 }
+
+/**
+ * Verified exact base-dish image map sourced strictly from user-supplied local
+ * food photography and existing repository studio photographs.
+ * Variant suffixes such as (Regular), (Large), (Special), (Combo) normalize to
+ * their exact base dish name. Unmatched dishes intentionally return null so the
+ * UI renders a tasteful CSS dark plate placeholder (never an unrelated photo).
+ */
+const BASE_DISH_IMAGE_MAP: Readonly<Record<string, string>> = {
+  'mysore masala dosa': '/images/dishes/mysore-masala-dosa.jpg',
+  'masala dosa': '/images/dishes/masala-dosa.jpg',
+  'medu vada': '/images/dishes/medu-vada.jpg',
+  'idli sambar': '/images/dishes/idli-sambar.jpg',
+  'lemon rice': '/images/dishes/lemon-rice.jpg',
+  'chettinad chicken': '/images/dishes/chettinad-chicken.jpg',
+  'rava upma': '/images/dishes/rava-upma.jpg',
+  'gulab jamun': '/images/dishes/gulab-jamun.jpg',
+  rasmalai: '/images/dishes/rasmalai.jpg',
+  'chocolate brownie': '/images/dishes/chocolate-brownie.jpg',
+  'fruit custard': '/images/dishes/fruit-custard.jpg',
+  'hyderabadi chicken biryani': '/images/hero-biryani.jpg',
+  'veg hakka noodles': '/images/genie-noodles.jpg',
+};
+
+export function normalizeBaseDishName(dishName: string): string {
+  return dishName
+    .replace(/\s*\((regular|large|special|combo)\)\s*$/i, '')
+    .trim()
+    .toLowerCase();
+}
+
+export function resolveDishImagePath(dishId: string, dishName: string): string | null {
+  const byId = getDishImagePath(dishId);
+  if (byId) return byId;
+  const baseKey = normalizeBaseDishName(dishName);
+  return BASE_DISH_IMAGE_MAP[baseKey] ?? null;
+}
+
+export function getSuppliedDishImageCount(): number {
+  return Object.keys(BASE_DISH_IMAGE_MAP).length;
+}

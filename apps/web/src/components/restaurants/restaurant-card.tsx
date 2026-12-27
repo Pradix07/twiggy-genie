@@ -1,13 +1,10 @@
-import { Star, UtensilsCrossed } from 'lucide-react';
+import { ArrowRight, Star } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { RestaurantCardIdentity } from '@/components/restaurants/restaurant-hero-3d';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
-import {
-  formatEtaLabel,
-  formatPriceBand,
-  formatRating,
-} from '@/lib/format';
+import { formatEtaLabel, formatPriceBand, formatRating } from '@/lib/format';
 import { getRestaurantImagePath } from '@/lib/image-manifest';
 import type { RestaurantSummary } from '@/lib/types';
 
@@ -17,10 +14,7 @@ export interface RestaurantCardProps {
   imageSrcOverride?: string;
 }
 
-export function RestaurantCard({
-  restaurant,
-  imageSrcOverride,
-}: RestaurantCardProps) {
+export function RestaurantCard({ restaurant, imageSrcOverride }: RestaurantCardProps) {
   const imageSrc = imageSrcOverride ?? getRestaurantImagePath(restaurant.id);
   const etaLabel = formatEtaLabel(
     restaurant.eta.totalEtaMinutes,
@@ -30,31 +24,30 @@ export function RestaurantCard({
   return (
     <Link
       href={`/restaurants/${encodeURIComponent(restaurant.id)}`}
-      className="group block rounded-lg focus:outline-none"
+      className="group block rounded-xl focus:outline-none"
       aria-label={`View ${restaurant.name} (${restaurant.cuisine.name})`}
     >
-      <Card className="h-full overflow-hidden transition-colors duration-200 hover:border-[#C07A58]/50">
-        <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#1A1613]">
+      <Card className="flex h-full flex-col overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:border-[#C07A58]/55">
+        <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#13100D]">
           {imageSrc ? (
-            <Image
-              src={imageSrc}
-              alt={`${restaurant.name} — ${restaurant.cuisine.name}`}
-              fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-              className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
-            />
+            <>
+              <Image
+                src={imageSrc}
+                alt={`${restaurant.name} — ${restaurant.cuisine.name}`}
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1D1915]/85 via-transparent to-transparent" />
+            </>
           ) : (
-            <div
-              className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-[#1A1613] text-[#6D6258]"
-              aria-hidden="true"
-            >
-              <UtensilsCrossed className="h-6 w-6" />
-              <span className="text-[10px] font-medium uppercase tracking-[0.18em]">
-                {restaurant.cuisine.name}
-              </span>
-            </div>
+            <RestaurantCardIdentity
+              restaurantId={restaurant.id}
+              name={restaurant.name}
+              cuisineName={restaurant.cuisine.name}
+              cuisineSlug={restaurant.cuisine.slug}
+            />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#1D1915]/85 via-transparent to-transparent" />
           <div className="absolute top-2.5 left-2.5">
             <Badge
               variant={restaurant.availability.isOrderable ? 'open' : 'closed'}
@@ -65,9 +58,9 @@ export function RestaurantCard({
           </div>
         </div>
 
-        <div className="flex flex-col p-3.5">
+        <div className="flex flex-1 flex-col p-3.5">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="truncate font-medium text-[15px] font-semibold leading-snug text-[#F2EEE8] transition-colors group-hover:text-[#D18A66]">
+            <h3 className="truncate text-[15px] font-semibold leading-snug text-[#F2EEE8] transition-colors group-hover:text-[#D18A66]">
               {restaurant.name}
             </h3>
             <span className="shrink-0 text-xs font-medium tracking-wider text-[#F2EEE8]">
@@ -80,16 +73,25 @@ export function RestaurantCard({
               className="h-3.5 w-3.5 shrink-0 fill-[#C07A58] text-[#C07A58]"
               aria-hidden="true"
             />
-            <span className="font-medium text-[#F2EEE8]">
-              {formatRating(restaurant.rating)}
-            </span>
+            <span className="font-medium text-[#F2EEE8]">{formatRating(restaurant.rating)}</span>
             <span aria-hidden="true">·</span>
             <span className="truncate">{restaurant.cuisine.name}</span>
           </div>
 
-          <div className="mt-2.5 flex items-center justify-between border-t border-[rgba(242,238,232,0.14)] pt-2 text-[11px] text-[#8E8277]">
-            <span>{etaLabel}</span>
-            <span className="truncate pl-2">{restaurant.city}</span>
+          {restaurant.description ? (
+            <p className="mt-2 line-clamp-2 text-[11px] leading-relaxed text-[#8E8277]/90">
+              {restaurant.description}
+            </p>
+          ) : null}
+
+          <div className="mt-auto flex items-center justify-between border-t border-[rgba(242,238,232,0.12)] pt-2.5 text-[11px] text-[#8E8277]">
+            <span className="truncate">
+              {etaLabel} · {restaurant.city}
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1 pl-2 font-medium text-[#C07A58] transition-transform group-hover:translate-x-0.5">
+              <span>Menu</span>
+              <ArrowRight className="h-3 w-3" aria-hidden="true" />
+            </span>
           </div>
         </div>
       </Card>

@@ -1088,4 +1088,40 @@ html.lenis body {
     clip-path: inset(0 0 0 0) !important;
     transition: none !important;
   }
+
+  .tg-float-3d,
+  .tg-orbit-slow {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* ------------------------------------------------------------
+   Unique 3D Restaurant Wordmark Animations
+   ------------------------------------------------------------ */
+@keyframes tg-float-3d {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes tg-orbit-slow {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -140;
+  }
+}
+
+.tg-float-3d {
+  animation: tg-float-3d 6s ease-in-out infinite;
+}
+
+.tg-orbit-slow {
+  animation: tg-orbit-slow 24s linear infinite;
 }
