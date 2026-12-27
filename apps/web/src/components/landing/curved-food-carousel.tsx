@@ -122,8 +122,8 @@ const TRENDING_CUISINES: ReadonlyArray<{ label: string; slug: string }> = [
   { label: 'Chinese', slug: 'chinese' },
   { label: 'Street Food', slug: 'street-food' },
   { label: 'Desserts', slug: 'desserts' },
-  { label: 'Continental', slug: 'continental' },
   { label: 'Healthy', slug: 'healthy' },
+  { label: 'Seafood', slug: 'seafood' },
 ];
 
 function shortestCircularOffset(index: number, current: number, count: number): number {
@@ -322,7 +322,7 @@ export function CurvedFoodCarousel({
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
       aria-label="Signature dishes 3D showcase"
-      className="relative overflow-hidden border-t border-[rgba(242,238,232,0.08)] bg-[#120F0C] py-20 outline-none sm:py-28"
+      className="relative scroll-mt-20 overflow-hidden border-t border-[rgba(242,238,232,0.08)] bg-[#120F0C] py-20 outline-none sm:py-28"
     >
       {/* Warm ambient radial stage glow */}
       <div
