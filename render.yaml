@@ -18,7 +18,7 @@ services:
           name: twiggy-genie-db
           property: connectionString
       - key: CORS_ORIGIN
-        sync: false # Exact Vercel frontend URL (e.g. https://twiggy-genie.vercel.app)
+        sync: false # Set to exact Render frontend URL (e.g. https://twiggy-genie-web.onrender.com)
       - key: SESSION_TTL_HOURS
         value: 168
       - key: TRUST_PROXY_HOPS
@@ -32,7 +32,7 @@ services:
       - key: TOOL_TRANSPORT
         value: mcp # Use 'local' for in-process fallback or 'mcp' for remote Streamable HTTP /mcp
       - key: MCP_SERVER_URL
-        sync: false # Deployed MCP server URL (e.g. https://twiggy-genie-mcp.onrender.com/mcp)
+        sync: false # Set to deployed MCP URL (e.g. https://twiggy-genie-mcp.onrender.com/mcp)
       - key: MCP_REQUEST_TIMEOUT_MS
         value: 15000
       - key: WEATHER_PROVIDER_ENABLED
@@ -53,13 +53,28 @@ services:
       - key: MCP_PORT
         value: 4100
       - key: API_BASE_URL
-        sync: false # Deployed Render API URL (e.g. https://twiggy-genie-api.onrender.com)
+        sync: false # Set to deployed Render API URL (e.g. https://twiggy-genie-api.onrender.com)
       - key: CORS_ORIGIN
-        sync: false # Exact Vercel frontend origin (matches apps/mcp-server env schema; no wildcard)
+        sync: false # Set to exact Render frontend origin (matches apps/mcp-server env schema; no wildcard)
       - key: MCP_ALLOWED_HOSTS
-        sync: false # Deployed MCP hostname without scheme/port (e.g. twiggy-genie-mcp.onrender.com)
+        sync: false # Set to deployed MCP hostname without scheme/port (e.g. twiggy-genie-mcp.onrender.com)
       - key: MCP_REQUEST_TIMEOUT_MS
         value: 15000
+
+  - type: web
+    name: twiggy-genie-web
+    runtime: node
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @twiggy-genie/web build
+    startCommand: pnpm --filter @twiggy-genie/web exec next start -H 0.0.0.0 -p 3000
+    healthCheckPath: /login
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: NEXT_PUBLIC_API_URL
+        sync: false # Set to exact Render API URL (e.g. https://twiggy-genie-api.onrender.com); rebuild after setting
 
 databases:
   - name: twiggy-genie-db
